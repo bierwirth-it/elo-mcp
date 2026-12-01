@@ -1,0 +1,14 @@
+node_modules
+dist
+coverage
+recordings
+.git
+.github
+.env
+*.log
+test
+docs
+scripts
+spec/ix-rest-v25/openapi.json
+spec/ix-rest-v25/guides
+spec/ix-rest-v25/examples
