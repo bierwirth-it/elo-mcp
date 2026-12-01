@@ -33,7 +33,7 @@ services:
     # einer SSL-Inspection gelten (auf dem Host mit update-ca-certificates pflegen). Der Server
     # vertraut /etc/ssl/host-certs/ca-certificates.crt zusätzlich zu den eingebauten
     # Stammzertifikaten. Bewusst ein Verzeichnis-Mount: Datei-Mounts verwaltet Coolify als eigene
-    # Dateien.
+    # Dateien und schreibt deren gespeicherten Inhalt bei Deploy auf den Host zurück.
     volumes:
       - /etc/ssl/certs:/etc/ssl/host-certs:ro
     healthcheck:

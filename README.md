@@ -107,7 +107,7 @@ Am einfachsten wird das Zertifikatsverzeichnis des Hosts, in das die interne CA 
 docker run ... -v /etc/ssl/certs:/etc/ssl/host-certs:ro ghcr.io/bierwirth-it/elo-mcp:latest
 ```
 
-Die mitgelieferte `docker-compose.yml` macht das bereits. Bewusst wird das Verzeichnis gemountet und nicht die einzelne Datei: Datei-Mounts mit Host-Pfad übernimmt Coolify als eigene, verwaltete Dateien. Eine einzelne CA-Datei ohne Host-Bündel geht weiterhin über `IX_CA_FILE`.
+Die mitgelieferte `docker-compose.yml` macht das bereits. Bewusst wird das Verzeichnis gemountet und nicht die einzelne Datei: Datei-Mounts mit Host-Pfad übernimmt Coolify als verwaltete Dateien und schreibt deren gespeicherten Inhalt bei Deploy wieder auf den Host. Eine einzelne CA-Datei ohne Host-Bündel geht weiterhin über `IX_CA_FILE`.
 
 Nach einem Zertifikatstausch auf dem Host den Dienst neu starten, das Bündel wird nur beim Start gelesen.
 

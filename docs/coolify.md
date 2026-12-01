@@ -44,7 +44,7 @@ sudo update-ca-certificates
 
 Danach den Dienst in Coolify neu starten; das Bündel wird nur beim Start gelesen. Fehlt das Bündel auf dem Host, arbeitet der Server mit den eingebauten Zertifikaten und dem Bündel des Images.
 
-Wichtig: das Verzeichnis mounten, nicht die einzelne Datei `/etc/ssl/certs/ca-certificates.crt`. Einen Datei-Mount mit Host-Pfad übernimmt Coolify als verwaltete Datei; das kann die Datei des Hosts überschreiben oder beim Entfernen des Eintrags löschen.
+Wichtig: das Verzeichnis mounten, nicht die einzelne Datei `/etc/ssl/certs/ca-certificates.crt`. Einen Datei-Mount mit Host-Pfad übernimmt Coolify als verwaltete Datei: Es liest den Inhalt in seine Datenbank und schreibt ihn bei Deploy oder Start wieder auf den Host. Nach einem `update-ca-certificates` könnte so ein alter Stand des Bündels zurückgeschrieben werden. Bei einem Verzeichnis-Mount legt Coolify nur das Verzeichnis an und schreibt keinen Inhalt.
 
 ### 5. Deploy und Prüfung
 
