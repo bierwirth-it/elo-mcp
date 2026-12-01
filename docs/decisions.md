@@ -1,0 +1,100 @@
+# Entscheidungen und Annahmen
+
+Festgehaltene Abweichungen von der Spezifikation (`ELO-MCP.md`) und Annahmen, die gegen ein echtes ELO noch zu prüfen sind. Grundlage aller IX-Aufrufe ist `spec/ix-rest-v25/openapi.json`.
+
+## API und Operationen
+
+### Versionshistorie über `checkoutDoc` mit `docId = "-1"`
+
+`archive_details` liest alle Dokumentversionen mit `checkoutDoc` (`docId: "-1"`, `editInfoZ: CONST.EDIT_INFO.mbDocument`, `lockZ: CONST.LOCK.NO`). Laut Beschreibung der Operation in `openapi.json` liefert `docId="-1"` alle Versionen; das Ergebnis `EditInfo.document.docs` enthält je Version `id`, `version`, `comment`, `createDateIso`, `size`, `workVersion` usw. Anhänge (`document.atts`) werden getrennt ausgegeben.
+
+`checkoutSordHistory` wird nicht verwendet: Es liefert `SordHist`-Einträge (Änderungshistorie der Metadaten), keine Dokumentversionen.
+
+### Download über `DocVersion.url`
+
+`archive_read_text` ruft `checkoutDoc` mit `CONST.EDIT_INFO.mbSordDoc` auf (ohne `docId` = aktuelle Arbeitsversion, sonst die angegebene Version) und lädt die Datei per GET von `DocVersion.url` mit dem Bearer-Ticket. Annahmen:
+
+- Liegt die URL auf einem anderen Host als `IX_URL` (interner Hostname hinter Reverse-Proxy), wird der Ursprung durch den von `IX_URL` ersetzt. Pfad und Query bleiben. So geht das Ticket nie an einen fremden Host. Relative URLs werden gegen den REST-Endpunkt aufgelöst.
+- Liefert der Download HTTP 401, wird einmal neu angemeldet und erneut geladen (die URL enthält ggf. das alte Ticket; falls ELO das ablehnt, ist ein erneuter `checkoutDoc` nötig – beim Kunden prüfen).
+- Der Weg über `FileData.stream.url` (`mbSordContentStream`) wird nicht genutzt, weil Stream-URLs nur einmal und nur eine Minute gültig sind.
+- Interne Obergrenze je Datei: 100 MB.
+
+### `searchIn` aus `CONST.E_SEARCH_PARAMS`
+
+Das Schema `ESearchParamsC` deklariert die Mitglieder `TITLE`, `FULLTEXT` und `INDEX_FIELDS` (Typ `string`); der Leitfaden `search.md` nennt dagegen `CONST_SEARCH_PARAMS_TITLE` usw. Maßgeblich ist das Schema. Die Werte werden nie hart kodiert: Sind alle Werte numerisch, werden sie bitweise verknüpft, sonst kommagetrennt (laut Leitfaden zulässig).
+
+### Element-Selektoren
+
+Für Listen wird `SordZ` aus `CONST.SORD.mbLean.bset` und `CONST.SORD.mbRefPaths` verknüpft (BigInt-ODER bei numerischen Bitsets, sonst Mitgliederliste), damit `refPaths` für den Pfad mitkommen. Einzelobjekte nutzen `CONST.EDIT_INFO.mbSord`, das laut `folders.md` die `refPaths` enthält.
+
+### Login
+
+- `login` mit `ci.ticket = ""`, danach `Authorization: Bearer <ticket>` (Leitfaden `authentication.md`).
+- Das Beispiel `login.js` sendet `runAs`; im Schema heißt das Mitglied `runAsUser`. Es wird nicht gesendet (nicht benötigt). Der Vertragstest erkennt solche nicht deklarierten Mitglieder.
+- `ci` wird nur beim Login gesendet; Sprache, Land und Zeitzone gelten danach für die Bearer-Sitzung. `clientComputer` ist `elo-mcp`.
+- `getConstants` wird nach dem Login einmal gelesen (Reihenfolge wie im Beispiel). Fehlercodes werden über `CONST.IXEXCEPTION` benannt; beim Login selbst liegen die Konstanten noch nicht vor, dort steht nur der numerische Code in der Meldung.
+- Neuanmeldung genau einmal bei `INVALID_SESSION` (Vergleich mit `CONST.IXEXCEPTION.INVALID_SESSION`) oder HTTP 401; danach wird der Fehler gemeldet.
+
+### Filter Dokumente/Ordner
+
+`kind` wird serverseitig über `FindInfo.findByType` (`typeDocuments` bzw. `typeStructures`) umgesetzt und mit `findByESearch`, `findChildren` und `findByIndex` kombiniert. Annahme: Der Indexserver verknüpft diese Kriterien mit UND – beim Kunden prüfen.
+
+### Projektsuche
+
+1. Exakt: `findByIndex.objKeys = [{ name: PROJECT_FIELD, data: [Suchbegriff] }]`, optional `maskId = PROJECT_MASK`, nur Ordner.
+2. Unscharf: `findByIndex.name = "*Suchbegriff*"` (Wildcard laut `search.md`), gleiche Eingrenzung.
+3. Falls leer: ESearch nur im Titel (`E_SEARCH_PARAMS.TITLE`), nur Ordner.
+
+Ohne `PROJECT_FIELD` entfällt Schritt 1; das Ergebnis enthält dazu einen Hinweis.
+
+### Sortierung
+
+`archive_browse` setzt `findOptions.sortOrder` aus `CONST.SORT_ORDER`: Name `ALPHA`/`IALPHA`, Dokumentdatum `XDATE`/`IXDATE`, Ablagedatum `IDATE`/`IIDATE`.
+
+## Pfade und Links
+
+- Pfad = Namen aus `refPaths[0].path` (Pfad zum Original, ohne Archivwurzel mit ID 1) plus Objektname, getrennt mit `/`, beginnend mit `/`. Die Archivwurzel hat den Pfad `/`. Fehlt `path`, wird `pathAsString` am `¶` getrennt.
+- Fehlen `refPaths`, wird der Pfad des Elternordners einmal je Werkzeugaufruf mit `checkoutSordPath` gelesen (`csi.inclRefPaths: false`). Annahme: `sordPaths[0].sords` enthält die Kette von der Wurzel bis einschließlich des angefragten Objekts.
+- `/` in Objektnamen wird nicht maskiert. Für eindeutige Zuordnung gelten `id`/`guid`, der Pfad dient der Orientierung.
+- Link = `LINK_TEMPLATE` mit `{guid}` (GUID unverändert, also mit Klammern, wie von ELO geliefert) und `{id}`; keine URL-Kodierung. Standard `elodms://{guid}`. Format beim Kunden prüfen (offener Punkt in der Spezifikation).
+
+## Datumsangaben
+
+ELO-Datumswerte (`yyyyMMdd[HHmm[ss]]`, `TStamp` im Format `yyyy.MM.dd.HH.mm.ss`) werden nach ISO 8601 umgeschrieben, ohne Zonenangabe (Zeit wie geliefert, Sitzungszeitzone `IX_TIMEZONE`). Unbekannte Formate werden unverändert ausgegeben. `documentDate` = `XDateIso`, `filedDate` = `IDateIso`, `lastModified` = `TStamp`.
+
+## Paging
+
+- Seiten über `limit` und `offset`; das Ergebnis liefert `nextOffset`, solange `moreResults` gilt.
+- Jeder Werkzeugaufruf öffnet seine eigene Suche und schließt sie im `finally` mit `findClose` (Leitfaden `pagination.md`: keine Suchkontexte über Benutzerinteraktionen offen halten). Für `offset > 0` wird `findFirstSords` mit `max: 1` aufgerufen und anschließend `findNextSords` mit `idx = offset`. Zwischen zwei Seiten kann sich die Treffermenge ändern.
+- `findOptions.totalCount` und `timeoutSeconds` bleiben auf den Server-Standards; `breakTotalCount`/`breakTimeout` werden als `incomplete: true` gemeldet.
+- Obergrenzen: Suche und Ordnerliste 100 je Seite, Projektsuche 50.
+
+## Ausgabe
+
+- Ergebnisse als JSON-Text (`content`) und zusätzlich als `structuredContent`. Ein `outputSchema` wird nicht deklariert, damit Clients ohne Schema-Unterstützung nicht scheitern.
+- Versionen und Anhänge sind neueste zuerst sortiert.
+- Verborgene Maskenzeilen (`DocMaskLine.hidden`) und leere Indexfelder werden in `archive_details` nicht ausgegeben.
+- Fehler werden als Werkzeugfehler (`isError: true`) mit lesbarer Meldung zurückgegeben; `[TICKET:…]`-Anteile werden entfernt.
+
+## HTTP-Transport
+
+- Zustandsloser Streamable-HTTP-Betrieb nach SDK-Empfehlung: je Request eine neue `McpServer`-/Transport-Instanz, gemeinsamer IX-Client (eine ELO-Sitzung für alle Requests). JSON-Antworten statt SSE (`enableJsonResponse`). GET und DELETE auf `/mcp` beantwortet der SDK-Transport (im zustandslosen Betrieb nicht unterstützt).
+- Tokenvergleich über SHA-256-Digests mit `timingSafeEqual`, damit Länge und Inhalt keine Zeitunterschiede erzeugen.
+- Alle Clients teilen sich das ELO-Konto aus `IX_USER`; Berechtigungen pro Endbenutzer sind nicht Teil von Phase 1.
+
+## Aufzeichnung
+
+- Eine Datei je IX-Aufruf, Dateiname mit Startzeit, laufender Nummer und Operation. Ersetzt werden die Schlüssel `userPwd`, `pwd`, `ticket`, `Authorization`, `Cookie`, `Set-Cookie`, `ELO-Approved` sowie Tickets in URLs (`ticket=`), `Bearer …` und `[TICKET:…]` in Texten.
+- Downloads werden als Operation `download` mit Status, Inhaltstyp und Größe protokolliert, ohne Inhalt.
+- Die Anonymisierung von Geschäftsdaten erfolgt erst bei der Umwandlung in Fixtures (`--anonymize`), damit die Rohaufzeichnung zur Fehlersuche vollständig bleibt. Rohaufzeichnungen gehören nicht ins Repository (`recordings/` steht in `.gitignore`).
+
+## Tests
+
+- Die Konstanten des Mocks (`test/fixtures/archive.ts`) sind frei gewählte Werte im Format von `IXServicePortC`; echte Werte eines Indexservers sind nicht bekannt. Der Code liest alle Werte zur Laufzeit, daher ist das unkritisch.
+- Der Mock implementiert die Suchsemantik vereinfacht (Wildcards, UND-Verknüpfung der Suchbegriffe, Ebenen bei `findChildren`). Er dient dem Vertrag und dem Ablauf, nicht der exakten Nachbildung der ELO-Suche.
+- Die Beispiel-Fixture `test/fixtures/recorded/mock-session.json` ist eine anonymisierte Aufzeichnung gegen den Mock und zeigt das Format.
+
+## Nicht unterstützt
+
+- Alte Office-Formate (`.doc`, `.xls`), Bilder und Scans ohne Textschicht (keine OCR), CAD-Dateien: klare Fehlermeldung mit der Liste der unterstützten Formate.
+- Gen2-Aspekte (`Sord.aspects`) werden in `archive_details` noch nicht ausgegeben; nur Gen1-Indexfelder (`objKeys`).
