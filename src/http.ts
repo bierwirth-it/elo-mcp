@@ -117,11 +117,26 @@ export function startHttpServer(options: HttpOptions): Promise<Server> {
     await transport.handleRequest(req, res, body);
   }
 
-  return new Promise((resolve, reject) => {
-    server.once("error", reject);
-    server.listen(options.port, options.host ?? "0.0.0.0", () => {
-      server.off("error", reject);
-      resolve(server);
+  // Listen dual-stack ("::") by default so health checks against "localhost" work whether it
+  // resolves to ::1 or 127.0.0.1; fall back to IPv4 only where IPv6 is unavailable.
+  const listen = (host: string) =>
+    new Promise<Server>((resolve, reject) => {
+      const onError = (err: Error) => {
+        server.off("listening", onListening);
+        reject(err);
+      };
+      const onListening = () => {
+        server.off("error", onError);
+        resolve(server);
+      };
+      server.once("error", onError);
+      server.once("listening", onListening);
+      server.listen(options.port, host);
     });
+
+  if (options.host) return listen(options.host);
+  return listen("::").catch((err: NodeJS.ErrnoException) => {
+    if (err.code === "EAFNOSUPPORT" || err.code === "EADDRNOTAVAIL") return listen("0.0.0.0");
+    throw err;
   });
 }
