@@ -1,0 +1,804 @@
+{
+  "source": "IX_RECORD_DIR",
+  "anonymized": true,
+  "calls": [
+    {
+      "op": "login",
+      "request": {
+        "ci": {
+          "language": "de",
+          "country": "DE",
+          "timeZone": "Europe/Berlin",
+          "ticket": "***"
+        },
+        "userName": "anon-58574015",
+        "userPwd": "***",
+        "clientComputer": "elo-mcp"
+      },
+      "status": 200,
+      "response": {
+        "result": {
+          "clientInfo": {
+            "ticket": "***",
+            "language": "de",
+            "country": "DE",
+            "timeZone": "Europe/Berlin"
+          },
+          "ticketLifetime": 600,
+          "user": {
+            "id": 42,
+            "name": "anon-58574015",
+            "guid": "(00000000-0000-0000-0000-000000000042)",
+            "displayName": "anon-68e9e35c",
+            "groupList": [
+              42,
+              7,
+              8
+            ]
+          }
+        }
+      }
+    },
+    {
+      "op": "getConstants",
+      "request": {},
+      "status": 200,
+      "response": {
+        "result": {
+          "SORD": {
+            "mbMin": {
+              "bset": "1"
+            },
+            "mbLean": {
+              "bset": "4227"
+            },
+            "mbAll": {
+              "bset": "9007199254740991"
+            },
+            "mbRefPaths": "65536",
+            "mbDocVersion": "512",
+            "LBT_FOLDER": 1,
+            "LBT_DOCUMENT": 254,
+            "LBT_DOCUMENT_MAX": 2047,
+            "LBT_ARCHIVE": 9999
+          },
+          "EDIT_INFO": {
+            "mbSord": {
+              "bset": "1",
+              "sordZ": {
+                "bset": "9007199254740991"
+              }
+            },
+            "mbSordDoc": {
+              "bset": "3",
+              "sordZ": {
+                "bset": "9007199254740991"
+              }
+            },
+            "mbDocument": {
+              "bset": "2"
+            }
+          },
+          "LOCK": {
+            "NO": {
+              "bset": "0"
+            },
+            "YES": {
+              "bset": "1"
+            }
+          },
+          "DOC_MASK": {
+            "mbAll": {
+              "bset": "255"
+            }
+          },
+          "CHECKOUT_USERS": {
+            "BY_IDS": {
+              "bset": "1"
+            }
+          },
+          "E_SEARCH_PARAMS": {
+            "TITLE": "1",
+            "FULLTEXT": "2",
+            "INDEX_FIELDS": "4"
+          },
+          "SORT_ORDER": {
+            "ALPHA": 1,
+            "IALPHA": 2,
+            "XDATE": 3,
+            "IXDATE": 4,
+            "IDATE": 5,
+            "IIDATE": 6,
+            "NONE": 0
+          },
+          "IXEXCEPTION": {
+            "INVALID_PARAM": 2000,
+            "INVALID_SESSION": 2001,
+            "NOT_FOUND": 5023,
+            "ACCESS_DENIED": 5017,
+            "AUTHENTICATION_FAILED": 2010
+          }
+        }
+      }
+    },
+    {
+      "op": "checkoutUsers",
+      "request": {
+        "ids": [
+          "7",
+          "8"
+        ],
+        "checkoutUsersZ": {
+          "bset": "1"
+        },
+        "lockZ": {
+          "bset": "0"
+        }
+      },
+      "status": 200,
+      "response": {
+        "result": [
+          {
+            "id": 7,
+            "name": "anon-918982bc",
+            "type": 1,
+            "guid": "(00000000-0000-0000-0000-000000000807)"
+          },
+          {
+            "id": 8,
+            "name": "anon-c2df37a6",
+            "type": 1,
+            "guid": "(00000000-0000-0000-0000-000000000808)"
+          }
+        ]
+      }
+    },
+    {
+      "op": "checkoutSord",
+      "request": {
+        "objId": "100",
+        "editInfoZ": {
+          "bset": "1",
+          "sordZ": {
+            "bset": "9007199254740991"
+          }
+        },
+        "lockZ": {
+          "bset": "0"
+        }
+      },
+      "status": 200,
+      "response": {
+        "result": {
+          "sord": {
+            "id": 100,
+            "guid": "(00000000-0000-0000-0000-000000000100)",
+            "name": "anon-6ea2a0d3",
+            "type": 1,
+            "parentId": 10,
+            "mask": 5,
+            "maskName": "anon-40ebf93a",
+            "ownerName": "anon-ef2ab9fc",
+            "ownerId": 3,
+            "IDateIso": "20240115093000",
+            "XDateIso": "20240115",
+            "TStamp": "2024.05.14.10.15.00",
+            "objKeys": [
+              {
+                "id": 0,
+                "name": "anon-1efa938d",
+                "data": [
+                  "anon-f7457f1c"
+                ],
+                "objId": 100
+              },
+              {
+                "id": 1,
+                "name": "anon-181ebf43",
+                "data": [
+                  "anon-77217fd1"
+                ],
+                "objId": 100
+              },
+              {
+                "id": 2,
+                "name": "anon-ad3df348",
+                "data": [
+                  "anon-ec31682f"
+                ],
+                "objId": 100
+              }
+            ],
+            "childCount": 4,
+            "refPaths": [
+              {
+                "path": [
+                  {
+                    "id": 10,
+                    "guid": "(00000000-0000-0000-0000-000000000010)",
+                    "name": "anon-df87bfa7"
+                  }
+                ],
+                "pathAsString": "anon-df87bfa7"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "op": "findFirstSords",
+      "request": {
+        "findInfo": {
+          "findChildren": {
+            "parentId": "100",
+            "endLevel": 1
+          },
+          "findOptions": {
+            "sortOrder": 1
+          }
+        },
+        "max": 1,
+        "sordZ": {
+          "bset": "69763"
+        }
+      },
+      "status": 200,
+      "response": {
+        "result": {
+          "searchId": "search-1",
+          "sords": [
+            {
+              "id": 1002,
+              "guid": "(00000000-0000-0000-0000-000000001002)",
+              "name": "anon-abce6f41",
+              "type": 255,
+              "parentId": 100,
+              "mask": 0,
+              "maskName": "anon-8b6a9fb6",
+              "ownerName": "anon-ef2ab9fc",
+              "ownerId": 3,
+              "IDateIso": "20240118140000",
+              "XDateIso": "20240118",
+              "TStamp": "2024.05.14.10.15.00",
+              "objKeys": [],
+              "docVersion": {
+                "id": 5004,
+                "ext": "xlsx",
+                "contentType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+              },
+              "refPaths": [
+                {
+                  "path": [
+                    {
+                      "id": 10,
+                      "guid": "(00000000-0000-0000-0000-000000000010)",
+                      "name": "anon-df87bfa7"
+                    },
+                    {
+                      "id": 100,
+                      "guid": "(00000000-0000-0000-0000-000000000100)",
+                      "name": "anon-6ea2a0d3"
+                    }
+                  ],
+                  "pathAsString": "anon-df87bfa7¶anon-6ea2a0d3"
+                }
+              ]
+            }
+          ],
+          "moreResults": true,
+          "breakTotalCount": false,
+          "breakTimeout": false
+        }
+      }
+    },
+    {
+      "op": "findNextSords",
+      "request": {
+        "searchId": "search-1",
+        "idx": 2,
+        "max": 2,
+        "sordZ": {
+          "bset": "69763"
+        }
+      },
+      "status": 200,
+      "response": {
+        "result": {
+          "searchId": "search-1",
+          "sords": [
+            {
+              "id": 1001,
+              "guid": "(00000000-0000-0000-0000-000000001001)",
+              "name": "anon-b8e1cc18",
+              "type": 255,
+              "parentId": 100,
+              "mask": 7,
+              "maskName": "anon-836ae935",
+              "ownerName": "anon-ef2ab9fc",
+              "ownerId": 3,
+              "IDateIso": "20240301090000",
+              "XDateIso": "20240301",
+              "TStamp": "2024.05.14.10.15.00",
+              "objKeys": [
+                {
+                  "id": 0,
+                  "name": "anon-3f60130e",
+                  "data": [
+                    "anon-7632057b"
+                  ],
+                  "objId": 1001
+                }
+              ],
+              "docVersion": {
+                "id": 5003,
+                "ext": "pdf",
+                "contentType": "application/pdf"
+              },
+              "refPaths": [
+                {
+                  "path": [
+                    {
+                      "id": 10,
+                      "guid": "(00000000-0000-0000-0000-000000000010)",
+                      "name": "anon-df87bfa7"
+                    },
+                    {
+                      "id": 100,
+                      "guid": "(00000000-0000-0000-0000-000000000100)",
+                      "name": "anon-6ea2a0d3"
+                    }
+                  ],
+                  "pathAsString": "anon-df87bfa7¶anon-6ea2a0d3"
+                }
+              ]
+            },
+            {
+              "id": 1000,
+              "guid": "(00000000-0000-0000-0000-000000001000)",
+              "name": "anon-61209edb",
+              "type": 255,
+              "parentId": 100,
+              "mask": 7,
+              "maskName": "anon-836ae935",
+              "ownerName": "anon-ef2ab9fc",
+              "ownerId": 3,
+              "IDateIso": "20240120110000",
+              "XDateIso": "20240120",
+              "TStamp": "2024.05.14.10.15.00",
+              "objKeys": [
+                {
+                  "id": 0,
+                  "name": "anon-3f60130e",
+                  "data": [
+                    "anon-a18e8dfa"
+                  ],
+                  "objId": 1000
+                }
+              ],
+              "docVersion": {
+                "id": 5002,
+                "ext": "docx",
+                "contentType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+              },
+              "refPaths": [
+                {
+                  "path": [
+                    {
+                      "id": 10,
+                      "guid": "(00000000-0000-0000-0000-000000000010)",
+                      "name": "anon-df87bfa7"
+                    },
+                    {
+                      "id": 100,
+                      "guid": "(00000000-0000-0000-0000-000000000100)",
+                      "name": "anon-6ea2a0d3"
+                    }
+                  ],
+                  "pathAsString": "anon-df87bfa7¶anon-6ea2a0d3"
+                }
+              ]
+            }
+          ],
+          "moreResults": false,
+          "breakTotalCount": false,
+          "breakTimeout": false
+        }
+      }
+    },
+    {
+      "op": "findClose",
+      "request": {
+        "searchId": "search-1"
+      },
+      "status": 200,
+      "response": {}
+    },
+    {
+      "op": "findFirstSords",
+      "request": {
+        "findInfo": {
+          "findByESearch": {
+            "searchParams": {
+              "query": "anon-3e6b916b",
+              "searchIn": "7"
+            },
+            "searchOptions": {}
+          }
+        },
+        "max": 20,
+        "sordZ": {
+          "bset": "69763"
+        }
+      },
+      "status": 200,
+      "response": {
+        "result": {
+          "searchId": "search-2",
+          "sords": [
+            {
+              "id": 1000,
+              "guid": "(00000000-0000-0000-0000-000000001000)",
+              "name": "anon-61209edb",
+              "type": 255,
+              "parentId": 100,
+              "mask": 7,
+              "maskName": "anon-836ae935",
+              "ownerName": "anon-ef2ab9fc",
+              "ownerId": 3,
+              "IDateIso": "20240120110000",
+              "XDateIso": "20240120",
+              "TStamp": "2024.05.14.10.15.00",
+              "objKeys": [
+                {
+                  "id": 0,
+                  "name": "anon-3f60130e",
+                  "data": [
+                    "anon-a18e8dfa"
+                  ],
+                  "objId": 1000
+                }
+              ],
+              "docVersion": {
+                "id": 5002,
+                "ext": "docx",
+                "contentType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+              },
+              "refPaths": [
+                {
+                  "path": [
+                    {
+                      "id": 10,
+                      "guid": "(00000000-0000-0000-0000-000000000010)",
+                      "name": "anon-df87bfa7"
+                    },
+                    {
+                      "id": 100,
+                      "guid": "(00000000-0000-0000-0000-000000000100)",
+                      "name": "anon-6ea2a0d3"
+                    }
+                  ],
+                  "pathAsString": "anon-df87bfa7¶anon-6ea2a0d3"
+                }
+              ]
+            }
+          ],
+          "moreResults": false,
+          "breakTotalCount": false,
+          "breakTimeout": false
+        }
+      }
+    },
+    {
+      "op": "findClose",
+      "request": {
+        "searchId": "search-2"
+      },
+      "status": 200,
+      "response": {}
+    },
+    {
+      "op": "checkoutSord",
+      "request": {
+        "objId": "1000",
+        "editInfoZ": {
+          "bset": "1",
+          "sordZ": {
+            "bset": "9007199254740991"
+          }
+        },
+        "lockZ": {
+          "bset": "0"
+        }
+      },
+      "status": 200,
+      "response": {
+        "result": {
+          "sord": {
+            "id": 1000,
+            "guid": "(00000000-0000-0000-0000-000000001000)",
+            "name": "anon-61209edb",
+            "type": 255,
+            "parentId": 100,
+            "mask": 7,
+            "maskName": "anon-836ae935",
+            "ownerName": "anon-ef2ab9fc",
+            "ownerId": 3,
+            "IDateIso": "20240120110000",
+            "XDateIso": "20240120",
+            "TStamp": "2024.05.14.10.15.00",
+            "objKeys": [
+              {
+                "id": 0,
+                "name": "anon-3f60130e",
+                "data": [
+                  "anon-a18e8dfa"
+                ],
+                "objId": 1000
+              }
+            ],
+            "docVersion": {
+              "id": 5002,
+              "ext": "docx",
+              "contentType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            },
+            "refPaths": [
+              {
+                "path": [
+                  {
+                    "id": 10,
+                    "guid": "(00000000-0000-0000-0000-000000000010)",
+                    "name": "anon-df87bfa7"
+                  },
+                  {
+                    "id": 100,
+                    "guid": "(00000000-0000-0000-0000-000000000100)",
+                    "name": "anon-6ea2a0d3"
+                  }
+                ],
+                "pathAsString": "anon-df87bfa7¶anon-6ea2a0d3"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "op": "checkoutDocMask",
+      "request": {
+        "maskId": "7",
+        "docMaskZ": {
+          "bset": "255"
+        },
+        "lockZ": {
+          "bset": "0"
+        }
+      },
+      "status": 200,
+      "response": {
+        "result": {
+          "id": 7,
+          "name": "anon-836ae935",
+          "guid": "(00000000-0000-0000-0000-000000000907)",
+          "lines": [
+            {
+              "id": 0,
+              "key": "DOKART",
+              "name": "anon-efaa0ff5",
+              "hidden": false,
+              "maskId": 7
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "checkoutDoc",
+      "request": {
+        "objId": "1000",
+        "docId": "-1",
+        "editInfoZ": {
+          "bset": "2"
+        },
+        "lockZ": {
+          "bset": "0"
+        }
+      },
+      "status": 200,
+      "response": {
+        "result": {
+          "sord": {
+            "id": 1000,
+            "guid": "(00000000-0000-0000-0000-000000001000)",
+            "name": "anon-61209edb",
+            "type": 255,
+            "parentId": 100,
+            "mask": 7,
+            "maskName": "anon-836ae935",
+            "ownerName": "anon-ef2ab9fc",
+            "ownerId": 3,
+            "IDateIso": "20240120110000",
+            "XDateIso": "20240120",
+            "TStamp": "2024.05.14.10.15.00",
+            "objKeys": [
+              {
+                "id": 0,
+                "name": "anon-3f60130e",
+                "data": [
+                  "anon-a18e8dfa"
+                ],
+                "objId": 1000
+              }
+            ],
+            "docVersion": {
+              "id": 5002,
+              "ext": "docx",
+              "contentType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            },
+            "refPaths": [
+              {
+                "path": [
+                  {
+                    "id": 10,
+                    "guid": "(00000000-0000-0000-0000-000000000010)",
+                    "name": "anon-df87bfa7"
+                  },
+                  {
+                    "id": 100,
+                    "guid": "(00000000-0000-0000-0000-000000000100)",
+                    "name": "anon-6ea2a0d3"
+                  }
+                ],
+                "pathAsString": "anon-df87bfa7¶anon-6ea2a0d3"
+              }
+            ]
+          },
+          "document": {
+            "objId": "1000",
+            "docs": [
+              {
+                "id": 5001,
+                "guid": "(00000000-0000-0000-0000-000000005001)",
+                "version": "1.0",
+                "comment": "anon-2ba46e35",
+                "ext": "docx",
+                "contentType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                "size": "9574",
+                "createDateIso": "20240120110000",
+                "ownerName": "anon-ef2ab9fc",
+                "ownerId": 3,
+                "workVersion": false,
+                "deleted": false,
+                "milestone": false,
+                "url": "http://elo-internal.invalid:9090/ix-Test/ix?cmd=readdoc1&id=5001&objid=1000&ticket=***"
+              },
+              {
+                "id": 5002,
+                "guid": "(00000000-0000-0000-0000-000000005002)",
+                "version": "2.0",
+                "comment": "anon-9dbc7a1e",
+                "ext": "docx",
+                "contentType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                "size": "9574",
+                "createDateIso": "20240125150000",
+                "ownerName": "anon-ef2ab9fc",
+                "ownerId": 3,
+                "workVersion": true,
+                "deleted": false,
+                "milestone": false,
+                "url": "http://elo-internal.invalid:9090/ix-Test/ix?cmd=readdoc1&id=5002&objid=1000&ticket=***"
+              }
+            ],
+            "atts": []
+          }
+        }
+      }
+    },
+    {
+      "op": "checkoutDoc",
+      "request": {
+        "objId": "1001",
+        "editInfoZ": {
+          "bset": "3",
+          "sordZ": {
+            "bset": "9007199254740991"
+          }
+        },
+        "lockZ": {
+          "bset": "0"
+        }
+      },
+      "status": 200,
+      "response": {
+        "result": {
+          "sord": {
+            "id": 1001,
+            "guid": "(00000000-0000-0000-0000-000000001001)",
+            "name": "anon-b8e1cc18",
+            "type": 255,
+            "parentId": 100,
+            "mask": 7,
+            "maskName": "anon-836ae935",
+            "ownerName": "anon-ef2ab9fc",
+            "ownerId": 3,
+            "IDateIso": "20240301090000",
+            "XDateIso": "20240301",
+            "TStamp": "2024.05.14.10.15.00",
+            "objKeys": [
+              {
+                "id": 0,
+                "name": "anon-3f60130e",
+                "data": [
+                  "anon-7632057b"
+                ],
+                "objId": 1001
+              }
+            ],
+            "docVersion": {
+              "id": 5003,
+              "ext": "pdf",
+              "contentType": "application/pdf"
+            },
+            "refPaths": [
+              {
+                "path": [
+                  {
+                    "id": 10,
+                    "guid": "(00000000-0000-0000-0000-000000000010)",
+                    "name": "anon-df87bfa7"
+                  },
+                  {
+                    "id": 100,
+                    "guid": "(00000000-0000-0000-0000-000000000100)",
+                    "name": "anon-6ea2a0d3"
+                  }
+                ],
+                "pathAsString": "anon-df87bfa7¶anon-6ea2a0d3"
+              }
+            ]
+          },
+          "document": {
+            "objId": "1001",
+            "docs": [
+              {
+                "id": 5003,
+                "guid": "(00000000-0000-0000-0000-000000005003)",
+                "version": "1",
+                "comment": "",
+                "ext": "pdf",
+                "contentType": "application/pdf",
+                "size": "684",
+                "createDateIso": "20240301090000",
+                "ownerName": "anon-ef2ab9fc",
+                "ownerId": 3,
+                "workVersion": true,
+                "deleted": false,
+                "milestone": false,
+                "url": "http://elo-internal.invalid:9090/ix-Test/ix?cmd=readdoc1&id=5003&objid=1001&ticket=***"
+              }
+            ],
+            "atts": []
+          }
+        }
+      }
+    },
+    {
+      "op": "download",
+      "request": {
+        "url": "http://127.0.0.1:41879/ix-Test/ix?cmd=readdoc1&id=5003&objid=1001&ticket=***"
+      },
+      "status": 200,
+      "response": {
+        "contentType": "application/pdf",
+        "bytes": 684,
+        "content": "(omitted)"
+      }
+    },
+    {
+      "op": "logout",
+      "request": {},
+      "status": 200,
+      "response": {}
+    }
+  ]
+}
