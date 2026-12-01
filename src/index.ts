@@ -1,12 +1,27 @@
 #!/usr/bin/env node
 import type { Server } from "node:http";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { ConfigError, loadConfig, type Config } from "./config.js";
+import { ConfigError, countCertificates, loadConfig, type Config } from "./config.js";
 import { startHttpServer } from "./http.js";
 import { IxClient } from "./ix/client.js";
 import { log } from "./log.js";
 import { createMcpServer } from "./server.js";
 import { VERSION } from "./version.js";
+
+/** Extra CAs on top of Node's bundled ones: mounted system trust store and IX_CA_FILE. */
+function trustedCa(config: Config): string | undefined {
+  const parts = [config.systemCa, config.ixCa].filter((p): p is string => Boolean(p));
+  return parts.length ? parts.join("\n") : undefined;
+}
+
+function logTrust(config: Config): void {
+  const sources = ["Node bundle"];
+  if (config.systemCaFile && config.systemCa) {
+    sources.push(`${config.systemCaFile} (${countCertificates(config.systemCa)} certificates)`);
+  }
+  if (config.ixCaFile && config.ixCa) sources.push(`${config.ixCaFile} (${countCertificates(config.ixCa)} certificates)`);
+  log.info(`TLS trust: ${sources.join(" + ")}`);
+}
 
 function createClient(config: Config): IxClient {
   return new IxClient({
@@ -16,7 +31,7 @@ function createClient(config: Config): IxClient {
     language: config.ixLanguage,
     country: config.ixCountry,
     timeZone: config.ixTimeZone,
-    ...(config.ixCa ? { ca: config.ixCa } : {}),
+    ...(trustedCa(config) ? { ca: trustedCa(config) as string } : {}),
     ...(config.recordDir ? { recordDir: config.recordDir } : {}),
   });
 }
@@ -33,6 +48,7 @@ async function main(): Promise<void> {
     throw e;
   }
 
+  logTrust(config);
   const client = createClient(config);
   if (config.recordDir) log.warn(`record mode active: IX requests are written to ${config.recordDir}`);
 

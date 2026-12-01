@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import { createServer as createTlsServer } from "node:https";
 import type { AddressInfo } from "node:net";
 import { fileURLToPath } from "node:url";
 import { CONSTANTS, ENTRIES, GROUPS, MASKS, USER, guidOf, type FixtureEntry, type FixtureVersion } from "../fixtures/archive.js";
@@ -61,16 +62,18 @@ export class MockIx {
   options: MockOptions = {};
   baseUrl = "";
 
-  async start(): Promise<string> {
-    this.server = createServer((req, res) => {
+  /** Starts the mock; with `tls` it serves HTTPS with the given certificate and key. */
+  async start(tls?: { cert: string; key: string }): Promise<string> {
+    const handler = (req: IncomingMessage, res: ServerResponse) => {
       void this.handle(req, res).catch((e: unknown) => {
         this.violations.push(`mock crashed: ${(e as Error).stack ?? String(e)}`);
         res.writeHead(500).end();
       });
-    });
+    };
+    this.server = tls ? createTlsServer(tls, handler) : createServer(handler);
     await new Promise<void>((r) => this.server?.listen(0, "127.0.0.1", r));
     const port = (this.server.address() as AddressInfo).port;
-    this.baseUrl = `http://127.0.0.1:${port}${CONTEXT_PATH}/rest`;
+    this.baseUrl = `${tls ? "https" : "http"}://127.0.0.1:${port}${CONTEXT_PATH}/rest`;
     return this.baseUrl;
   }
 

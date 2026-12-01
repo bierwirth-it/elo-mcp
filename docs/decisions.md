@@ -98,3 +98,7 @@ ELO-Datumswerte (`yyyyMMdd[HHmm[ss]]`, `TStamp` im Format `yyyy.MM.dd.HH.mm.ss`)
 
 - Alte Office-Formate (`.doc`, `.xls`), Bilder und Scans ohne Textschicht (keine OCR), CAD-Dateien: klare Fehlermeldung mit der Liste der unterstützten Formate.
 - Gen2-Aspekte (`Sord.aspects`) werden in `archive_details` noch nicht ausgegeben; nur Gen1-Indexfelder (`objKeys`).
+
+## Vertrauen in eigene Zertifizierungsstellen
+
+Node.js nutzt für TLS nur seine eingebauten Stammzertifikate. Kundennetze mit SSL-Inspection oder interner CA stellen ihre Zertifikate üblicherweise als Systembündel des Hosts bereit, das schreibgeschützt in die Container gemountet wird. Der Server lädt deshalb beim Start zusätzlich `SSL_CERT_FILE` bzw. standardmäßig `/etc/ssl/certs/ca-certificates.crt` und ergänzt damit die eingebauten Zertifikate (nicht ersetzen, damit öffentliche Ziele weiter funktionieren). `NODE_EXTRA_CA_CERTS` oder `--use-system-ca` wären Alternativen, wirken aber nicht zusammen mit einem eigenen undici-Agent für `IX_CA_FILE` und sind im Log nicht sichtbar. Fehlt der Standardpfad, wird still auf die eingebauten Zertifikate zurückgefallen; ein explizit gesetztes `SSL_CERT_FILE`, das fehlt, ist ein Konfigurationsfehler.

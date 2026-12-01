@@ -98,6 +98,17 @@ describe("config", () => {
     expect(problems({ ...base, IX_CA_FILE: bad })).toEqual([expect.stringContaining("does not contain a PEM certificate")]);
   });
 
+  it("adds the system trust store from SSL_CERT_FILE or the default path", () => {
+    const dir = mkdtempSync(join(tmpdir(), "elo-mcp-sysca-"));
+    const pem = join(dir, "ca-certificates.crt");
+    writeFileSync(pem, "-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----\n");
+    expect(loadConfig({ ...base, SSL_CERT_FILE: pem }).systemCaFile).toBe(pem);
+    expect(loadConfig({ ...base, SSL_CERT_FILE: dir }).systemCa).toContain("BEGIN CERTIFICATE");
+    expect(loadConfig({ ...base, SSL_CERT_FILE: pem, IX_SYSTEM_CA: "false" }).systemCa).toBeUndefined();
+    expect(problems({ ...base, SSL_CERT_FILE: "/does/not/exist.crt" })).toEqual([expect.stringContaining("SSL_CERT_FILE does not exist")]);
+    expect(problems({ ...base, IX_SYSTEM_CA: "maybe" })).toEqual([expect.stringContaining("IX_SYSTEM_CA must be")]);
+  });
+
   it("does not leak the password in messages", () => {
     const msg = problems({ ...base, IX_PASSWORD: "geheim", PORT: "x" }).join(" ");
     expect(msg).not.toContain("geheim");

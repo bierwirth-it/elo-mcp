@@ -34,7 +34,9 @@ Alle Einstellungen kommen aus Umgebungsvariablen. Beim Start werden sie geprüft
 | `IX_LANGUAGE` | nein | `de` | Sprache der Sitzung |
 | `IX_COUNTRY` | nein | `DE` | Land der Sitzung |
 | `IX_TIMEZONE` | nein | `Europe/Berlin` | Zeitzone der Sitzung |
-| `IX_CA_FILE` | nein | – | Zusätzliche CA im PEM-Format (z. B. Firmen-CA bei SSL-Inspection); ergänzt die eingebauten Stammzertifikate |
+| `IX_CA_FILE` | nein | – | Zusätzliche CA im PEM-Format, Datei oder Verzeichnis; ergänzt die eingebauten Stammzertifikate |
+| `SSL_CERT_FILE` | nein | `/etc/ssl/certs/ca-certificates.crt` | Zertifikatsbündel des Systems; wird automatisch zusätzlich vertraut, wenn vorhanden (siehe „Eigene Zertifizierungsstellen“) |
+| `IX_SYSTEM_CA` | nein | `true` | `false` schaltet das Systembündel ab, es gelten dann nur die eingebauten Stammzertifikate und `IX_CA_FILE` |
 | `LINK_TEMPLATE` | nein | `elodms://{guid}` | Vorlage für Links mit `{guid}` und `{id}`, beim Kunden prüfen |
 | `PROJECT_FIELD` | nein | – | Indexfeld (Gruppenname) mit der Projektnummer für `archive_find_project` |
 | `PROJECT_MASK` | nein | – | Maske (Name oder ID) der Projektordner zur Eingrenzung |
@@ -71,7 +73,7 @@ Tokens werden in konstanter Zeit verglichen. Mehrere Tokens (kommagetrennt) erla
 
 ## Docker und Coolify
 
-Das Image wird per GitHub Actions gebaut und nach `ghcr.io/bierwirth-it/elo-mcp` veröffentlicht (`latest` für `main`, `sha-<kurz>` je Commit, `1.2.3` und `1.2` für Tags `v1.2.3`; `linux/amd64` und `linux/arm64`). Beim Kunden muss nicht gebaut werden.
+Das Image wird per GitHub Actions gebaut und nach `ghcr.io/bierwirth-it/elo-mcp` veröffentlicht (`latest` für `main`, `sha-<kurz>` je Commit, `1.2.3` und `1.2` für Tags `v1.2.3`; `linux/amd64`). Das Paket ist öffentlich, eine Registry-Anmeldung ist nicht nötig. Beim Kunden muss nicht gebaut werden.
 
 ```bash
 docker run -d --name elo-mcp -p 8080:8080 \
@@ -85,11 +87,29 @@ Das Image setzt `TRANSPORT=http` und `PORT=8080`, läuft als Benutzer `node` (ke
 
 In **Coolify**:
 
-1. Neue Ressource „Docker Image“, Image `ghcr.io/bierwirth-it/elo-mcp:latest`. Ist das GHCR-Paket privat, in Coolify eine Registry-Anmeldung für `ghcr.io` mit einem Token (Recht `read:packages`) hinterlegen.
+1. Neue Ressource „Docker Image“, Image `ghcr.io/bierwirth-it/elo-mcp:latest`.
 2. Port `8080` freigeben, Domain zuweisen (TLS über Coolify).
 3. Umgebungsvariablen aus der Tabelle oben setzen, `IX_PASSWORD` und `ACCESS_TOKENS` als Secret.
 4. Health-Check-Pfad `/healthz`.
-5. Bei SSL-Inspection die Firmen-CA als Datei einbinden (z. B. `/certs/ca.pem`) und `IX_CA_FILE=/certs/ca.pem` setzen.
+5. Bei eigener CA oder SSL-Inspection das Zertifikatsbündel des Hosts einbinden, siehe „Eigene Zertifizierungsstellen“.
+
+### Eigene Zertifizierungsstellen (SSL-Inspection, interne CA)
+
+Node.js vertraut von sich aus nur seinen eingebauten Stammzertifikaten, nicht dem Zertifikatsspeicher des Systems. Der Server ergänzt deshalb beim Start automatisch das Systembündel `/etc/ssl/certs/ca-certificates.crt` (oder die Datei bzw. das Verzeichnis aus `SSL_CERT_FILE`). Die Startmeldung zeigt, was geladen wurde:
+
+```
+INFO TLS trust: Node bundle + /etc/ssl/certs/ca-certificates.crt (124 certificates)
+```
+
+Am einfachsten ist es, das Bündel des Hosts, in das die interne CA und das Zertifikat der Firewall mit `update-ca-certificates` aufgenommen wurden, nur lesend über das Image-eigene Bündel zu legen:
+
+```bash
+docker run ... -v /etc/ssl/certs/ca-certificates.crt:/etc/ssl/certs/ca-certificates.crt:ro ghcr.io/bierwirth-it/elo-mcp:latest
+```
+
+In Coolify unter *Persistent Storage* → *Directory/File Mount* mit Quelle `/etc/ssl/certs/ca-certificates.crt` und Ziel `/etc/ssl/certs/ca-certificates.crt` (nur lesend). Eine Variable ist dafür nicht nötig. Wird das Bündel an einen anderen Ort gemountet, `SSL_CERT_FILE` auf diesen Pfad setzen. Eine einzelne CA-Datei ohne Host-Bündel geht weiterhin über `IX_CA_FILE`.
+
+Nach einem Zertifikatstausch auf dem Host den Dienst neu starten, das Bündel wird nur beim Start gelesen.
 
 Für einen eigenen Build: `docker build -t elo-mcp .`
 

@@ -1,7 +1,9 @@
+import { fileURLToPath } from "node:url";
 import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { countCertificates, loadConfig } from "../../src/config.js";
 import { IxClient } from "../../src/ix/client.js";
 import { cleanExceptionText, ixErrorFromException, parseIxCode } from "../../src/ix/errors.js";
 import { redact } from "../../src/ix/recorder.js";
@@ -166,5 +168,34 @@ describe("record mode", () => {
       cookie: "***",
     });
     expect(redact({ ticket: "" })).toEqual({ ticket: "***" });
+  });
+});
+
+describe("TLS trust", () => {
+  const tlsDir = fileURLToPath(new URL("../fixtures/tls", import.meta.url));
+  const tlsMock = new MockIx();
+  beforeAll(async () => {
+    await tlsMock.start({ cert: readFileSync(join(tlsDir, "server.crt"), "utf8"), key: readFileSync(join(tlsDir, "server.key"), "utf8") });
+  });
+  afterAll(async () => {
+    await tlsMock.stop();
+  });
+
+  it("rejects a server signed by an unknown CA", async () => {
+    const client = new IxClient(options({ url: tlsMock.baseUrl }));
+    await expect(client.loginResult()).rejects.toThrow(/Cannot reach the ELO Indexserver/);
+  });
+
+  it("trusts the CA from a mounted system bundle (SSL_CERT_FILE)", async () => {
+    const config = loadConfig({ ...{ IX_URL: "https://elo.example.test/ix/rest", IX_USER: USER.name, IX_PASSWORD: USER.password }, IX_URL: tlsMock.baseUrl, SSL_CERT_FILE: join(tlsDir, "ca.crt") });
+    expect(config.systemCaFile).toBe(join(tlsDir, "ca.crt"));
+    const client = new IxClient(options({ url: tlsMock.baseUrl, ca: config.systemCa as string }));
+    await expect(client.loginResult()).resolves.toBeTruthy();
+    expect(tlsMock.violations).toEqual([]);
+  });
+
+  it("reads a mounted certificate directory", () => {
+    const config = loadConfig({ ...{ IX_URL: "https://elo.example.test/ix/rest", IX_USER: USER.name, IX_PASSWORD: USER.password }, SSL_CERT_FILE: tlsDir });
+    expect(countCertificates(config.systemCa as string)).toBe(2);
   });
 });

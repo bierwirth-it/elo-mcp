@@ -1,4 +1,5 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
 
 export type Transport = "stdio" | "http";
 
@@ -11,6 +12,9 @@ export interface Config {
   ixTimeZone: string;
   ixCaFile?: string;
   ixCa?: string;
+  /** Trust store mounted from the host (e.g. /etc/ssl/certs/ca-certificates.crt), added to Node's bundled CAs. */
+  systemCaFile?: string;
+  systemCa?: string;
   linkTemplate: string;
   projectField?: string;
   projectMask?: string;
@@ -29,6 +33,57 @@ export class ConfigError extends Error {
 }
 
 export const DEFAULT_LINK_TEMPLATE = "elodms://{guid}";
+export const DEFAULT_SYSTEM_CA_FILE = "/etc/ssl/certs/ca-certificates.crt";
+const PEM_MARKER = "-----BEGIN CERTIFICATE-----";
+
+/** Number of PEM certificates in a bundle. */
+export function countCertificates(pem: string): number {
+  return pem.split(PEM_MARKER).length - 1;
+}
+
+/**
+ * Reads a CA bundle from a file or a directory. For a directory, ca-certificates.crt is used when
+ * present, otherwise all *.crt and *.pem files are concatenated.
+ */
+function readCaBundle(path: string): string {
+  if (!statSync(path).isDirectory()) return readFileSync(path, "utf8");
+  const bundle = join(path, "ca-certificates.crt");
+  if (existsSync(bundle)) return readFileSync(bundle, "utf8");
+  return readdirSync(path)
+    .filter((f) => /\.(crt|pem)$/i.test(f))
+    .sort()
+    .map((f) => readFileSync(join(path, f), "utf8"))
+    .join("\n");
+}
+
+/**
+ * System trust store: SSL_CERT_FILE if set (must exist), otherwise the default bundle path if present.
+ * Disabled with IX_SYSTEM_CA=false.
+ */
+function loadSystemCa(env: NodeJS.ProcessEnv, problems: string[]): { file?: string; pem?: string } {
+  const flag = trimmed(env, "IX_SYSTEM_CA")?.toLowerCase();
+  if (flag !== undefined && !["true", "false"].includes(flag)) {
+    problems.push(`IX_SYSTEM_CA must be true or false (got "${flag}")`);
+  }
+  if (flag === "false") return {};
+  const explicit = trimmed(env, "SSL_CERT_FILE");
+  const file = explicit ?? DEFAULT_SYSTEM_CA_FILE;
+  if (!existsSync(file)) {
+    if (explicit) problems.push(`SSL_CERT_FILE does not exist: ${file}`);
+    return {};
+  }
+  try {
+    const pem = readCaBundle(file);
+    if (!pem.includes(PEM_MARKER)) {
+      if (explicit) problems.push(`SSL_CERT_FILE does not contain a PEM certificate: ${file}`);
+      return {};
+    }
+    return { file, pem };
+  } catch (e) {
+    if (explicit) problems.push(`SSL_CERT_FILE cannot be read: ${(e as Error).message}`);
+    return {};
+  }
+}
 
 function trimmed(env: NodeJS.ProcessEnv, key: string): string | undefined {
   const value = env[key];
@@ -87,8 +142,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       problems.push(`IX_CA_FILE does not exist: ${ixCaFile}`);
     } else {
       try {
-        ixCa = readFileSync(ixCaFile, "utf8");
-        if (!ixCa.includes("-----BEGIN CERTIFICATE-----")) {
+        ixCa = readCaBundle(ixCaFile);
+        if (!ixCa.includes(PEM_MARKER)) {
           problems.push(`IX_CA_FILE does not contain a PEM certificate: ${ixCaFile}`);
         }
       } catch (e) {
@@ -96,6 +151,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       }
     }
   }
+
+  const systemCa = loadSystemCa(env, problems);
 
   const linkTemplate = trimmed(env, "LINK_TEMPLATE") ?? DEFAULT_LINK_TEMPLATE;
   if (!linkTemplate.includes("{guid}") && !linkTemplate.includes("{id}")) {
@@ -139,6 +196,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   };
   if (ixCaFile) config.ixCaFile = ixCaFile;
   if (ixCa) config.ixCa = ixCa;
+  if (systemCa.file && systemCa.pem) {
+    config.systemCaFile = systemCa.file;
+    config.systemCa = systemCa.pem;
+  }
   const projectField = trimmed(env, "PROJECT_FIELD");
   if (projectField) config.projectField = projectField;
   const projectMask = trimmed(env, "PROJECT_MASK");
