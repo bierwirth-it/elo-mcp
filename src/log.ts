@@ -4,10 +4,10 @@
  */
 type Level = "debug" | "info" | "warn" | "error";
 
-const order: Record<Level, number> = { debug: 10, info: 20, warn: 30, error: 40 };
+const order: Record<Level | "silent", number> = { debug: 10, info: 20, warn: 30, error: 40, silent: 100 };
 
 function threshold(): number {
-  const env = (process.env.LOG_LEVEL ?? "info").toLowerCase() as Level;
+  const env = (process.env.LOG_LEVEL ?? "info").toLowerCase() as Level | "silent";
   return order[env] ?? order.info;
 }
 

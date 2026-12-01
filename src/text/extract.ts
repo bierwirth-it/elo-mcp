@@ -217,6 +217,10 @@ function msgToText(bytes: Uint8Array): string {
 
 /** Extracts plain text from document bytes of the given format. */
 export async function extractText(bytes: Uint8Array, format: TextFormat): Promise<string> {
+  return (await extractRaw(bytes, format)).replace(/\r\n?/g, "\n");
+}
+
+async function extractRaw(bytes: Uint8Array, format: TextFormat): Promise<string> {
   switch (format) {
     case "pdf":
       return pdfToText(bytes);
