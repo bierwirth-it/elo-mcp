@@ -1,0 +1,41 @@
+# elo-mcp für Coolify (Build Pack „Docker Compose“) oder docker compose.
+#
+# Coolify:
+#   - SERVICE_URL_ELOMCP_8080 leitet die Domain auf Port 8080 des Containers.
+#   - SERVICE_PASSWORD_64_MCPTOKEN erzeugt Coolify einmalig; der Wert steht danach
+#     unter „Environment Variables“ und wird im MCP-Client als Bearer-Token eingetragen.
+#   - Variablen mit :? sind Pflicht, ohne sie bricht das Deployment ab.
+#
+# Lokal (ohne Coolify): .env mit IX_URL, IX_USER, IX_PASSWORD und SERVICE_PASSWORD_64_MCPTOKEN anlegen,
+# dann `docker compose up -d`; Port per Override freigeben, siehe docs/coolify.md.
+services:
+  elomcp:
+    image: ghcr.io/bierwirth-it/elo-mcp:latest
+    restart: unless-stopped
+    environment:
+      SERVICE_URL_ELOMCP_8080:
+      TRANSPORT: http
+      PORT: 8080
+      ACCESS_TOKENS: ${SERVICE_PASSWORD_64_MCPTOKEN}
+      IX_URL: ${IX_URL:?IX_URL fehlt (z. B. https://elo.example.local/ix-Archiv/rest)}
+      IX_USER: ${IX_USER:?IX_USER fehlt}
+      IX_PASSWORD: ${IX_PASSWORD:?IX_PASSWORD fehlt}
+      IX_LANGUAGE: ${IX_LANGUAGE:-de}
+      IX_COUNTRY: ${IX_COUNTRY:-DE}
+      IX_TIMEZONE: ${IX_TIMEZONE:-Europe/Berlin}
+      LINK_TEMPLATE: ${LINK_TEMPLATE:-elodms://{guid}}
+      PROJECT_FIELD: ${PROJECT_FIELD:-}
+      PROJECT_MASK: ${PROJECT_MASK:-}
+      IX_CA_FILE: ${IX_CA_FILE:-}
+      MAX_TEXT_CHARS: ${MAX_TEXT_CHARS:-100000}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    # Eigene Zertifizierungsstellen (SSL-Inspection, interne CA): Zertifikatsbündel des Hosts
+    # nur lesend über das Bündel im Image legen. Zeilen einkommentieren.
+    # volumes:
+    #   - /etc/ssl/certs/ca-certificates.crt:/etc/ssl/certs/ca-certificates.crt:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8080/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
