@@ -1,0 +1,50 @@
+{
+  "name": "elo-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Read-only MCP server for ELO Digital Office based on the ELO Indexserver REST API",
+  "type": "module",
+  "license": "UNLICENSED",
+  "author": "Bierwirth-IT",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "elo-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && vitest run",
+    "test:watch": "vitest",
+    "start": "node dist/index.js",
+    "fixtures:generate": "node scripts/make-fixtures.mjs",
+    "fixtures:from-recordings": "node scripts/recordings-to-fixtures.mjs"
+  },
+  "dependencies": {
+    "@kenjiuno/msgreader": "^1.29.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "exceljs": "^4.4.0",
+    "mailparser": "^3.15.1",
+    "mammoth": "^1.13.0",
+    "undici": "^7.30.2",
+    "unpdf": "^2.2.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/mailparser": "^3.9.0",
+    "@types/node": "^22.20.7",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "cfb": "^1.2.2",
+    "docx": "^9.16.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "uuid": "^11.1.1"
+  }
+}
