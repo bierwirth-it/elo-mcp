@@ -4,7 +4,7 @@
   "private": true,
   "description": "Read-only MCP server for ELO Digital Office based on the ELO Indexserver REST API",
   "type": "module",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "author": "Bierwirth-IT",
   "engines": {
     "node": ">=22"

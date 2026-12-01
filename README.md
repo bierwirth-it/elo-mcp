@@ -154,6 +154,8 @@ npm test        # build + vitest
 
 Node ≥ 22. Abweichungen von der Spezifikation und getroffene Annahmen stehen in [docs/decisions.md](docs/decisions.md).
 
-## Lizenzhinweis
+## Lizenz
+
+MIT-Lizenz, siehe [LICENSE](LICENSE).
 
 Die mitgelieferte OpenAPI-Spezifikation des ELO Indexservers samt Leitfäden und Beispielen in `spec/ix-rest-v25/` stammt von der ELO Digital Office GmbH und steht unter der MIT-Lizenz (siehe `spec/ix-rest-v25/LICENSE`). Das Docker-Image enthält diese Lizenzdatei unter `/app/licenses/`.
