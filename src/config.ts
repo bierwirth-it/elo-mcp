@@ -34,6 +34,8 @@ export class ConfigError extends Error {
 
 export const DEFAULT_LINK_TEMPLATE = "elodms://{guid}";
 export const DEFAULT_SYSTEM_CA_FILE = "/etc/ssl/certs/ca-certificates.crt";
+/** Mount point for the host's certificate directory (docker-compose.yml: /etc/ssl/certs:/etc/ssl/host-certs:ro). */
+export const HOST_CA_DIR = "/etc/ssl/host-certs";
 const PEM_MARKER = "-----BEGIN CERTIFICATE-----";
 
 /** Number of PEM certificates in a bundle. */
@@ -49,16 +51,35 @@ function readCaBundle(path: string): string {
   if (!statSync(path).isDirectory()) return readFileSync(path, "utf8");
   const bundle = join(path, "ca-certificates.crt");
   if (existsSync(bundle)) return readFileSync(bundle, "utf8");
+  // Skip entries that cannot be read, e.g. symlinks that point outside the mounted directory.
   return readdirSync(path)
     .filter((f) => /\.(crt|pem)$/i.test(f))
     .sort()
-    .map((f) => readFileSync(join(path, f), "utf8"))
+    .map((f) => {
+      try {
+        return readFileSync(join(path, f), "utf8");
+      } catch {
+        return "";
+      }
+    })
     .join("\n");
 }
 
+/** Reads a bundle and returns it only if it contains at least one PEM certificate. */
+function tryCaBundle(path: string): string | undefined {
+  try {
+    if (!existsSync(path)) return undefined;
+    const pem = readCaBundle(path);
+    return pem.includes(PEM_MARKER) ? pem : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /**
- * System trust store: SSL_CERT_FILE if set (must exist), otherwise the default bundle path if present.
- * Disabled with IX_SYSTEM_CA=false.
+ * System trust store: SSL_CERT_FILE if set (must exist and contain certificates). Otherwise the first
+ * usable of the mounted host directory (HOST_CA_DIR) and the image's own bundle. Disabled with
+ * IX_SYSTEM_CA=false.
  */
 function loadSystemCa(env: NodeJS.ProcessEnv, problems: string[]): { file?: string; pem?: string } {
   const flag = trimmed(env, "IX_SYSTEM_CA")?.toLowerCase();
@@ -67,22 +88,23 @@ function loadSystemCa(env: NodeJS.ProcessEnv, problems: string[]): { file?: stri
   }
   if (flag === "false") return {};
   const explicit = trimmed(env, "SSL_CERT_FILE");
-  const file = explicit ?? DEFAULT_SYSTEM_CA_FILE;
-  if (!existsSync(file)) {
-    if (explicit) problems.push(`SSL_CERT_FILE does not exist: ${file}`);
-    return {};
-  }
-  try {
-    const pem = readCaBundle(file);
-    if (!pem.includes(PEM_MARKER)) {
-      if (explicit) problems.push(`SSL_CERT_FILE does not contain a PEM certificate: ${file}`);
+  if (explicit) {
+    if (!existsSync(explicit)) {
+      problems.push(`SSL_CERT_FILE does not exist: ${explicit}`);
       return {};
     }
-    return { file, pem };
-  } catch (e) {
-    if (explicit) problems.push(`SSL_CERT_FILE cannot be read: ${(e as Error).message}`);
-    return {};
+    const pem = tryCaBundle(explicit);
+    if (!pem) {
+      problems.push(`SSL_CERT_FILE does not contain a readable PEM certificate: ${explicit}`);
+      return {};
+    }
+    return { file: explicit, pem };
   }
+  for (const candidate of [HOST_CA_DIR, DEFAULT_SYSTEM_CA_FILE]) {
+    const pem = tryCaBundle(candidate);
+    if (pem) return { file: candidate, pem };
+  }
+  return {};
 }
 
 function trimmed(env: NodeJS.ProcessEnv, key: string): string | undefined {

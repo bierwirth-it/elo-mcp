@@ -35,14 +35,16 @@ Optional sind `PROJECT_FIELD`, `PROJECT_MASK`, `LINK_TEMPLATE`, `IX_CA_FILE`, `I
 
 ### 4. Zertifikate (interne CA, SSL-Inspection)
 
-Die Compose-Datei bindet das Zertifikatsbündel des Hosts `/etc/ssl/certs/ca-certificates.crt` nur lesend ein. Der Server vertraut ihm zusätzlich zu den eingebauten Stammzertifikaten. Damit gelten alle Zertifikate, die auf dem Coolify-Server mit `update-ca-certificates` aufgenommen wurden, etwa die interne Zertifizierungsstelle und das Zertifikat der Firewall:
+Die Compose-Datei bindet das Zertifikatsverzeichnis des Hosts `/etc/ssl/certs` nur lesend unter `/etc/ssl/host-certs` ein. Der Server vertraut dem Bündel `ca-certificates.crt` darin zusätzlich zu den eingebauten Stammzertifikaten. Damit gelten alle Zertifikate, die auf dem Coolify-Server mit `update-ca-certificates` aufgenommen wurden, etwa die interne Zertifizierungsstelle und das Zertifikat der Firewall:
 
 ```bash
 sudo cp firma-ca.crt /usr/local/share/ca-certificates/
 sudo update-ca-certificates
 ```
 
-Danach den Dienst in Coolify neu starten; das Bündel wird nur beim Start gelesen. Fehlt die Datei auf dem Host, arbeitet der Server mit den eingebauten Zertifikaten.
+Danach den Dienst in Coolify neu starten; das Bündel wird nur beim Start gelesen. Fehlt das Bündel auf dem Host, arbeitet der Server mit den eingebauten Zertifikaten und dem Bündel des Images.
+
+Wichtig: das Verzeichnis mounten, nicht die einzelne Datei `/etc/ssl/certs/ca-certificates.crt`. Einen Datei-Mount mit Host-Pfad übernimmt Coolify als verwaltete Datei; das kann die Datei des Hosts überschreiben oder beim Entfernen des Eintrags löschen.
 
 ### 5. Deploy und Prüfung
 
@@ -50,7 +52,7 @@ Danach den Dienst in Coolify neu starten; das Bündel wird nur beim Start gelese
 2. `https://<domain>/healthz` im Browser liefert `{"status":"ok","version":"…"}`. Unter `/` antwortet der Server mit `{"error":"not found"}`, das ist richtig.
 3. Im Log stehen beim Start:
    ```
-   INFO TLS trust: Node bundle + /etc/ssl/certs/ca-certificates.crt (… certificates)
+   INFO TLS trust: Node bundle + /etc/ssl/host-certs (… certificates)
    INFO elo-mcp … listening on :8080 (POST /mcp, GET /healthz)
    ```
 4. Ein Aufruf von `/mcp` ohne Token liefert 401.
@@ -68,7 +70,7 @@ Danach den Dienst in Coolify neu starten; das Bündel wird nur beim Start gelese
    IX_USER=<lesebenutzer>
    IX_PASSWORD=<passwort>
    ```
-5. *Persistent Storage*: **Directory Mount** mit Quelle `/etc/ssl/certs/ca-certificates.crt`, Ziel `/etc/ssl/certs/ca-certificates.crt`, nur lesend (nur nötig bei interner CA oder SSL-Inspection).
+5. *Persistent Storage*: **Directory Mount** mit Quelle `/etc/ssl/certs` und Ziel `/etc/ssl/host-certs` (nur nötig bei interner CA oder SSL-Inspection). Keinen File Mount auf die einzelne Datei verwenden, siehe Abschnitt 4.
 6. Deploy und Prüfung wie bei Weg A.
 
 ## Client anbinden

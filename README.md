@@ -35,7 +35,7 @@ Alle Einstellungen kommen aus Umgebungsvariablen. Beim Start werden sie geprüft
 | `IX_COUNTRY` | nein | `DE` | Land der Sitzung |
 | `IX_TIMEZONE` | nein | `Europe/Berlin` | Zeitzone der Sitzung |
 | `IX_CA_FILE` | nein | – | Zusätzliche CA im PEM-Format, Datei oder Verzeichnis; ergänzt die eingebauten Stammzertifikate |
-| `SSL_CERT_FILE` | nein | `/etc/ssl/certs/ca-certificates.crt` | Zertifikatsbündel des Systems; wird automatisch zusätzlich vertraut, wenn vorhanden (siehe „Eigene Zertifizierungsstellen“) |
+| `SSL_CERT_FILE` | nein | `/etc/ssl/host-certs`, sonst `/etc/ssl/certs/ca-certificates.crt` | Zertifikatsbündel des Systems (Datei oder Verzeichnis); wird automatisch zusätzlich vertraut (siehe „Eigene Zertifizierungsstellen“) |
 | `IX_SYSTEM_CA` | nein | `true` | `false` schaltet das Systembündel ab, es gelten dann nur die eingebauten Stammzertifikate und `IX_CA_FILE` |
 | `LINK_TEMPLATE` | nein | `elodms://{guid}` | Vorlage für Links mit `{guid}` und `{id}`, beim Kunden prüfen |
 | `PROJECT_FIELD` | nein | – | Indexfeld (Gruppenname) mit der Projektnummer für `archive_find_project` |
@@ -85,23 +85,29 @@ docker run -d --name elo-mcp -p 8080:8080 \
 
 Das Image setzt `TRANSPORT=http` und `PORT=8080`, läuft als Benutzer `node` (kein Root) und enthält einen `HEALTHCHECK` auf `/healthz`.
 
-In **Coolify** am einfachsten über die mitgelieferte [`docker-compose.yml`](docker-compose.yml): Coolify erzeugt das Zugriffstoken, routet die Domain auf Port 8080, übernimmt den Health-Check und bindet das Zertifikatsbündel des Hosts ein; einzutragen sind nur `IX_URL`, `IX_USER` und `IX_PASSWORD`. Schritt-für-Schritt-Anleitung für beide Wege (Docker Compose und Docker Image), Prüfschritte und Fehlerbilder: [docs/coolify.md](docs/coolify.md).
+In **Coolify** am einfachsten über die mitgelieferte [`docker-compose.yml`](docker-compose.yml): Coolify erzeugt das Zugriffstoken, routet die Domain auf Port 8080, übernimmt den Health-Check und bindet das Zertifikatsverzeichnis des Hosts ein; einzutragen sind nur `IX_URL`, `IX_USER` und `IX_PASSWORD`. Schritt-für-Schritt-Anleitung für beide Wege (Docker Compose und Docker Image), Prüfschritte und Fehlerbilder: [docs/coolify.md](docs/coolify.md).
 
 ### Eigene Zertifizierungsstellen (SSL-Inspection, interne CA)
 
-Node.js vertraut von sich aus nur seinen eingebauten Stammzertifikaten, nicht dem Zertifikatsspeicher des Systems. Der Server ergänzt deshalb beim Start automatisch das Systembündel `/etc/ssl/certs/ca-certificates.crt` (oder die Datei bzw. das Verzeichnis aus `SSL_CERT_FILE`). Die Startmeldung zeigt, was geladen wurde:
+Node.js vertraut von sich aus nur seinen eingebauten Stammzertifikaten, nicht dem Zertifikatsspeicher des Systems. Der Server ergänzt deshalb beim Start automatisch ein Systembündel, in dieser Reihenfolge:
+
+1. `SSL_CERT_FILE`, wenn gesetzt (Datei oder Verzeichnis; muss Zertifikate enthalten, sonst Startfehler),
+2. das gemountete Zertifikatsverzeichnis des Hosts unter `/etc/ssl/host-certs` (darin `ca-certificates.crt`, sonst alle `*.crt`/`*.pem`),
+3. das Bündel des Images `/etc/ssl/certs/ca-certificates.crt`.
+
+Die Startmeldung zeigt, was geladen wurde:
 
 ```
-INFO TLS trust: Node bundle + /etc/ssl/certs/ca-certificates.crt (124 certificates)
+INFO TLS trust: Node bundle + /etc/ssl/host-certs (124 certificates)
 ```
 
-Am einfachsten ist es, das Bündel des Hosts, in das die interne CA und das Zertifikat der Firewall mit `update-ca-certificates` aufgenommen wurden, nur lesend über das Image-eigene Bündel zu legen:
+Am einfachsten wird das Zertifikatsverzeichnis des Hosts, in das die interne CA und das Zertifikat der Firewall mit `update-ca-certificates` aufgenommen wurden, nur lesend eingebunden:
 
 ```bash
-docker run ... -v /etc/ssl/certs/ca-certificates.crt:/etc/ssl/certs/ca-certificates.crt:ro ghcr.io/bierwirth-it/elo-mcp:latest
+docker run ... -v /etc/ssl/certs:/etc/ssl/host-certs:ro ghcr.io/bierwirth-it/elo-mcp:latest
 ```
 
-In Coolify unter *Persistent Storage* → *Directory/File Mount* mit Quelle `/etc/ssl/certs/ca-certificates.crt` und Ziel `/etc/ssl/certs/ca-certificates.crt` (nur lesend). Eine Variable ist dafür nicht nötig. Wird das Bündel an einen anderen Ort gemountet, `SSL_CERT_FILE` auf diesen Pfad setzen. Eine einzelne CA-Datei ohne Host-Bündel geht weiterhin über `IX_CA_FILE`.
+Die mitgelieferte `docker-compose.yml` macht das bereits. Bewusst wird das Verzeichnis gemountet und nicht die einzelne Datei: Datei-Mounts mit Host-Pfad übernimmt Coolify als eigene, verwaltete Dateien. Eine einzelne CA-Datei ohne Host-Bündel geht weiterhin über `IX_CA_FILE`.
 
 Nach einem Zertifikatstausch auf dem Host den Dienst neu starten, das Bündel wird nur beim Start gelesen.
 

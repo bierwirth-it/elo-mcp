@@ -1,4 +1,4 @@
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -107,6 +107,13 @@ describe("config", () => {
     expect(loadConfig({ ...base, SSL_CERT_FILE: pem, IX_SYSTEM_CA: "false" }).systemCa).toBeUndefined();
     expect(problems({ ...base, SSL_CERT_FILE: "/does/not/exist.crt" })).toEqual([expect.stringContaining("SSL_CERT_FILE does not exist")]);
     expect(problems({ ...base, IX_SYSTEM_CA: "maybe" })).toEqual([expect.stringContaining("IX_SYSTEM_CA must be")]);
+    // Directory without ca-certificates.crt: readable *.pem files count, dangling symlinks are skipped.
+    const certDir = mkdtempSync(join(tmpdir(), "elo-mcp-certdir-"));
+    writeFileSync(join(certDir, "intern.pem"), "-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----\n");
+    symlinkSync("/does/not/exist.pem", join(certDir, "broken.pem"));
+    expect(loadConfig({ ...base, SSL_CERT_FILE: certDir }).systemCa).toContain("BEGIN CERTIFICATE");
+    const emptyDir = mkdtempSync(join(tmpdir(), "elo-mcp-empty-"));
+    expect(problems({ ...base, SSL_CERT_FILE: emptyDir })).toEqual([expect.stringContaining("does not contain a readable PEM certificate")]);
   });
 
   it("does not leak the password in messages", () => {

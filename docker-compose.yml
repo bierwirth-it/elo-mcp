@@ -29,11 +29,13 @@ services:
       IX_CA_FILE: ${IX_CA_FILE:-}
       MAX_TEXT_CHARS: ${MAX_TEXT_CHARS:-100000}
       LOG_LEVEL: ${LOG_LEVEL:-info}
-    # Zertifikatsbündel des Hosts nur lesend übernehmen, damit interne CAs und das Zertifikat
+    # Zertifikatsverzeichnis des Hosts nur lesend übernehmen, damit interne CAs und das Zertifikat
     # einer SSL-Inspection gelten (auf dem Host mit update-ca-certificates pflegen). Der Server
-    # vertraut dem Bündel zusätzlich zu den eingebauten Stammzertifikaten.
+    # vertraut /etc/ssl/host-certs/ca-certificates.crt zusätzlich zu den eingebauten
+    # Stammzertifikaten. Bewusst ein Verzeichnis-Mount: Datei-Mounts verwaltet Coolify als eigene
+    # Dateien.
     volumes:
-      - /etc/ssl/certs/ca-certificates.crt:/etc/ssl/certs/ca-certificates.crt:ro
+      - /etc/ssl/certs:/etc/ssl/host-certs:ro
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8080/healthz"]
       interval: 15s
