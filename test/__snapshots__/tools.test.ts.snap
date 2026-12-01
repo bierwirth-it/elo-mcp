@@ -1,0 +1,609 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`archive_browse > lists the archive root by default 1`] = `
+[
+  {
+    "body": {
+      "ci": {
+        "country": "DE",
+        "language": "de",
+        "ticket": "",
+        "timeZone": "Europe/Berlin",
+      },
+      "clientComputer": "elo-mcp",
+      "userName": "svc-read",
+      "userPwd": "***",
+    },
+    "op": "login",
+  },
+  {
+    "body": {},
+    "op": "getConstants",
+  },
+  {
+    "body": {
+      "editInfoZ": {
+        "bset": "1",
+        "sordZ": {
+          "bset": "9007199254740991",
+        },
+      },
+      "lockZ": {
+        "bset": "0",
+      },
+      "objId": "1",
+    },
+    "op": "checkoutSord",
+  },
+  {
+    "body": {
+      "findInfo": {
+        "findChildren": {
+          "endLevel": 1,
+          "parentId": "1",
+        },
+        "findOptions": {
+          "sortOrder": 1,
+        },
+      },
+      "max": 50,
+      "sordZ": {
+        "bset": "69763",
+      },
+    },
+    "op": "findFirstSords",
+  },
+  {
+    "body": {
+      "searchId": "search-1",
+    },
+    "op": "findClose",
+  },
+]
+`;
+
+exports[`archive_browse > supports depth, name filter, sort and kind 1`] = `
+[
+  {
+    "body": {
+      "findInfo": {
+        "findChildren": {
+          "endLevel": 1,
+          "parentId": "100",
+        },
+        "findOptions": {
+          "sortOrder": 1,
+        },
+      },
+      "max": 50,
+      "sordZ": {
+        "bset": "69763",
+      },
+    },
+    "op": "findFirstSords",
+  },
+  {
+    "body": {
+      "findInfo": {
+        "findByType": {
+          "typeDocuments": true,
+        },
+        "findChildren": {
+          "endLevel": -1,
+          "parentId": "100",
+        },
+        "findOptions": {
+          "sortOrder": 4,
+        },
+      },
+      "max": 50,
+      "sordZ": {
+        "bset": "69763",
+      },
+    },
+    "op": "findFirstSords",
+  },
+  {
+    "body": {
+      "findInfo": {
+        "findByIndex": {
+          "name": "*kalk*",
+        },
+        "findChildren": {
+          "endLevel": 2,
+          "parentId": "10",
+        },
+        "findOptions": {
+          "sortOrder": 1,
+        },
+      },
+      "max": 50,
+      "sordZ": {
+        "bset": "69763",
+      },
+    },
+    "op": "findFirstSords",
+  },
+]
+`;
+
+exports[`archive_details > returns index fields with labels, mask, dates and full version history 1`] = `
+[
+  {
+    "body": {
+      "ci": {
+        "country": "DE",
+        "language": "de",
+        "ticket": "",
+        "timeZone": "Europe/Berlin",
+      },
+      "clientComputer": "elo-mcp",
+      "userName": "svc-read",
+      "userPwd": "***",
+    },
+    "op": "login",
+  },
+  {
+    "body": {},
+    "op": "getConstants",
+  },
+  {
+    "body": {
+      "editInfoZ": {
+        "bset": "1",
+        "sordZ": {
+          "bset": "9007199254740991",
+        },
+      },
+      "lockZ": {
+        "bset": "0",
+      },
+      "objId": "1000",
+    },
+    "op": "checkoutSord",
+  },
+  {
+    "body": {
+      "docMaskZ": {
+        "bset": "255",
+      },
+      "lockZ": {
+        "bset": "0",
+      },
+      "maskId": "7",
+    },
+    "op": "checkoutDocMask",
+  },
+  {
+    "body": {
+      "docId": "-1",
+      "editInfoZ": {
+        "bset": "2",
+      },
+      "lockZ": {
+        "bset": "0",
+      },
+      "objId": "1000",
+    },
+    "op": "checkoutDoc",
+  },
+]
+`;
+
+exports[`archive_find_project > finds the exact project folder via the project index field 1`] = `
+[
+  {
+    "body": {
+      "ci": {
+        "country": "DE",
+        "language": "de",
+        "ticket": "",
+        "timeZone": "Europe/Berlin",
+      },
+      "clientComputer": "elo-mcp",
+      "userName": "svc-read",
+      "userPwd": "***",
+    },
+    "op": "login",
+  },
+  {
+    "body": {},
+    "op": "getConstants",
+  },
+  {
+    "body": {
+      "findInfo": {
+        "findByIndex": {
+          "maskId": "Projekt",
+          "objKeys": [
+            {
+              "data": [
+                "P-2024-017",
+              ],
+              "name": "PROJNR",
+            },
+          ],
+        },
+        "findByType": {
+          "typeStructures": true,
+        },
+      },
+      "max": 10,
+      "sordZ": {
+        "bset": "69763",
+      },
+    },
+    "op": "findFirstSords",
+  },
+  {
+    "body": {
+      "searchId": "search-1",
+    },
+    "op": "findClose",
+  },
+]
+`;
+
+exports[`archive_find_project > tries exact, name and ESearch title before reporting no match 1`] = `
+[
+  {
+    "body": {
+      "ci": {
+        "country": "DE",
+        "language": "de",
+        "ticket": "",
+        "timeZone": "Europe/Berlin",
+      },
+      "clientComputer": "elo-mcp",
+      "userName": "svc-read",
+      "userPwd": "***",
+    },
+    "op": "login",
+  },
+  {
+    "body": {},
+    "op": "getConstants",
+  },
+  {
+    "body": {
+      "findInfo": {
+        "findByIndex": {
+          "maskId": "Projekt",
+          "objKeys": [
+            {
+              "data": [
+                "Nichtvorhanden",
+              ],
+              "name": "PROJNR",
+            },
+          ],
+        },
+        "findByType": {
+          "typeStructures": true,
+        },
+      },
+      "max": 10,
+      "sordZ": {
+        "bset": "69763",
+      },
+    },
+    "op": "findFirstSords",
+  },
+  {
+    "body": {
+      "searchId": "search-1",
+    },
+    "op": "findClose",
+  },
+  {
+    "body": {
+      "findInfo": {
+        "findByIndex": {
+          "maskId": "Projekt",
+          "name": "*Nichtvorhanden*",
+        },
+        "findByType": {
+          "typeStructures": true,
+        },
+      },
+      "max": 10,
+      "sordZ": {
+        "bset": "69763",
+      },
+    },
+    "op": "findFirstSords",
+  },
+  {
+    "body": {
+      "searchId": "search-2",
+    },
+    "op": "findClose",
+  },
+  {
+    "body": {
+      "findInfo": {
+        "findByESearch": {
+          "searchOptions": {},
+          "searchParams": {
+            "query": "Nichtvorhanden",
+            "searchIn": "1",
+          },
+        },
+        "findByIndex": {
+          "maskId": "Projekt",
+        },
+        "findByType": {
+          "typeStructures": true,
+        },
+      },
+      "max": 10,
+      "sordZ": {
+        "bset": "69763",
+      },
+    },
+    "op": "findFirstSords",
+  },
+  {
+    "body": {
+      "searchId": "search-3",
+    },
+    "op": "findClose",
+  },
+]
+`;
+
+exports[`archive_link > returns link and path for id, guid and ARCPATH 1`] = `
+[
+  {
+    "body": {
+      "ci": {
+        "country": "DE",
+        "language": "de",
+        "ticket": "",
+        "timeZone": "Europe/Berlin",
+      },
+      "clientComputer": "elo-mcp",
+      "userName": "svc-read",
+      "userPwd": "***",
+    },
+    "op": "login",
+  },
+  {
+    "body": {},
+    "op": "getConstants",
+  },
+  {
+    "body": {
+      "editInfoZ": {
+        "bset": "1",
+        "sordZ": {
+          "bset": "9007199254740991",
+        },
+      },
+      "lockZ": {
+        "bset": "0",
+      },
+      "objId": "1001",
+    },
+    "op": "checkoutSord",
+  },
+]
+`;
+
+exports[`archive_read_text > extracts docx (current version) and downloads via the IX origin 1`] = `
+[
+  {
+    "body": {
+      "ci": {
+        "country": "DE",
+        "language": "de",
+        "ticket": "",
+        "timeZone": "Europe/Berlin",
+      },
+      "clientComputer": "elo-mcp",
+      "userName": "svc-read",
+      "userPwd": "***",
+    },
+    "op": "login",
+  },
+  {
+    "body": {},
+    "op": "getConstants",
+  },
+  {
+    "body": {
+      "editInfoZ": {
+        "bset": "3",
+        "sordZ": {
+          "bset": "9007199254740991",
+        },
+      },
+      "lockZ": {
+        "bset": "0",
+      },
+      "objId": "1000",
+    },
+    "op": "checkoutDoc",
+  },
+]
+`;
+
+exports[`archive_read_text > reads a specific older version 1`] = `
+{
+  "body": {
+    "docId": "5007",
+    "editInfoZ": {
+      "bset": "3",
+      "sordZ": {
+        "bset": "9007199254740991",
+      },
+    },
+    "lockZ": {
+      "bset": "0",
+    },
+    "objId": "1010",
+  },
+  "op": "checkoutDoc",
+}
+`;
+
+exports[`archive_search > pages with offset and nextOffset 1`] = `
+[
+  {
+    "body": {
+      "findInfo": {
+        "findByESearch": {
+          "searchOptions": {},
+          "searchParams": {
+            "query": "a",
+            "searchIn": "1",
+          },
+        },
+        "findByType": {
+          "typeDocuments": true,
+        },
+      },
+      "max": 1,
+      "sordZ": {
+        "bset": "69763",
+      },
+    },
+    "op": "findFirstSords",
+  },
+  {
+    "body": {
+      "idx": 2,
+      "max": 2,
+      "searchId": "search-2",
+      "sordZ": {
+        "bset": "69763",
+      },
+    },
+    "op": "findNextSords",
+  },
+  {
+    "body": {
+      "searchId": "search-2",
+    },
+    "op": "findClose",
+  },
+]
+`;
+
+exports[`archive_search > restricts to a folder subtree and to folders or documents 1`] = `
+[
+  {
+    "body": {
+      "findInfo": {
+        "findByESearch": {
+          "searchOptions": {},
+          "searchParams": {
+            "query": "Treppe",
+            "searchIn": "1",
+          },
+        },
+        "findChildren": {
+          "endLevel": -1,
+          "parentId": "100",
+        },
+      },
+      "max": 20,
+      "sordZ": {
+        "bset": "69763",
+      },
+    },
+    "op": "findFirstSords",
+  },
+  {
+    "body": {
+      "searchId": "search-1",
+    },
+    "op": "findClose",
+  },
+]
+`;
+
+exports[`archive_search > searches full text, title and index fields across the archive 1`] = `
+[
+  {
+    "body": {
+      "ci": {
+        "country": "DE",
+        "language": "de",
+        "ticket": "",
+        "timeZone": "Europe/Berlin",
+      },
+      "clientComputer": "elo-mcp",
+      "userName": "svc-read",
+      "userPwd": "***",
+    },
+    "op": "login",
+  },
+  {
+    "body": {},
+    "op": "getConstants",
+  },
+  {
+    "body": {
+      "findInfo": {
+        "findByESearch": {
+          "searchOptions": {},
+          "searchParams": {
+            "query": "Edelstahl",
+            "searchIn": "7",
+          },
+        },
+      },
+      "max": 20,
+      "sordZ": {
+        "bset": "69763",
+      },
+    },
+    "op": "findFirstSords",
+  },
+  {
+    "body": {
+      "searchId": "search-1",
+    },
+    "op": "findClose",
+  },
+]
+`;
+
+exports[`archive_whoami > returns the ELO account and its groups 1`] = `
+[
+  {
+    "body": {
+      "ci": {
+        "country": "DE",
+        "language": "de",
+        "ticket": "",
+        "timeZone": "Europe/Berlin",
+      },
+      "clientComputer": "elo-mcp",
+      "userName": "svc-read",
+      "userPwd": "***",
+    },
+    "op": "login",
+  },
+  {
+    "body": {},
+    "op": "getConstants",
+  },
+  {
+    "body": {
+      "checkoutUsersZ": {
+        "bset": "1",
+      },
+      "ids": [
+        "7",
+        "8",
+      ],
+      "lockZ": {
+        "bset": "0",
+      },
+    },
+    "op": "checkoutUsers",
+  },
+]
+`;
