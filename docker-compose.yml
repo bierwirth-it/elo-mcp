@@ -29,10 +29,11 @@ services:
       IX_CA_FILE: ${IX_CA_FILE:-}
       MAX_TEXT_CHARS: ${MAX_TEXT_CHARS:-100000}
       LOG_LEVEL: ${LOG_LEVEL:-info}
-    # Eigene Zertifizierungsstellen (SSL-Inspection, interne CA): Zertifikatsbündel des Hosts
-    # nur lesend über das Bündel im Image legen. Zeilen einkommentieren.
-    # volumes:
-    #   - /etc/ssl/certs/ca-certificates.crt:/etc/ssl/certs/ca-certificates.crt:ro
+    # Zertifikatsbündel des Hosts nur lesend übernehmen, damit interne CAs und das Zertifikat
+    # einer SSL-Inspection gelten (auf dem Host mit update-ca-certificates pflegen). Der Server
+    # vertraut dem Bündel zusätzlich zu den eingebauten Stammzertifikaten.
+    volumes:
+      - /etc/ssl/certs/ca-certificates.crt:/etc/ssl/certs/ca-certificates.crt:ro
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8080/healthz"]
       interval: 15s

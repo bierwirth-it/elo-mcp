@@ -85,13 +85,7 @@ docker run -d --name elo-mcp -p 8080:8080 \
 
 Das Image setzt `TRANSPORT=http` und `PORT=8080`, läuft als Benutzer `node` (kein Root) und enthält einen `HEALTHCHECK` auf `/healthz`.
 
-In **Coolify**:
-
-1. Neue Ressource „Docker Image“, Image `ghcr.io/bierwirth-it/elo-mcp:latest`.
-2. Port `8080` freigeben, Domain zuweisen (TLS über Coolify).
-3. Umgebungsvariablen aus der Tabelle oben setzen, `IX_PASSWORD` und `ACCESS_TOKENS` als Secret.
-4. Health-Check-Pfad `/healthz`.
-5. Bei eigener CA oder SSL-Inspection das Zertifikatsbündel des Hosts einbinden, siehe „Eigene Zertifizierungsstellen“.
+In **Coolify** am einfachsten über die mitgelieferte [`docker-compose.yml`](docker-compose.yml): Coolify erzeugt das Zugriffstoken, routet die Domain auf Port 8080, übernimmt den Health-Check und bindet das Zertifikatsbündel des Hosts ein; einzutragen sind nur `IX_URL`, `IX_USER` und `IX_PASSWORD`. Schritt-für-Schritt-Anleitung für beide Wege (Docker Compose und Docker Image), Prüfschritte und Fehlerbilder: [docs/coolify.md](docs/coolify.md).
 
 ### Eigene Zertifizierungsstellen (SSL-Inspection, interne CA)
 
