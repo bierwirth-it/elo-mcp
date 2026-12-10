@@ -37,7 +37,8 @@ Alle Einstellungen kommen aus Umgebungsvariablen. Beim Start werden sie geprüft
 | `IX_CA_FILE` | nein | – | Zusätzliche CA im PEM-Format, Datei oder Verzeichnis; ergänzt die eingebauten Stammzertifikate |
 | `SSL_CERT_FILE` | nein | `/etc/ssl/host-certs`, sonst `/etc/ssl/certs/ca-certificates.crt` | Zertifikatsbündel des Systems (Datei oder Verzeichnis); wird automatisch zusätzlich vertraut (siehe „Eigene Zertifizierungsstellen“) |
 | `IX_SYSTEM_CA` | nein | `true` | `false` schaltet das Systembündel ab, es gelten dann nur die eingebauten Stammzertifikate und `IX_CA_FILE` |
-| `LINK_TEMPLATE` | nein | `elodms://{guid}` | Vorlage für Links mit `{guid}` und `{id}`, beim Kunden prüfen |
+| `LINK_TEMPLATE` | nein | `elodms://{guid}` | Vorlage für Links mit `{guid}`, `{id}` und `{ixBase}` (= `IX_URL` ohne `/rest`, also derselbe Host wie die REST-API). Kurzformen: `webclient` = `{ixBase}/plugin/de.elo.ix.plugin.proxy/web/#/archive/{guid}` (ELO Web Client ab 12), `elodms` = `elodms://{guid}` (Java Client). Platzhalter dürfen URL-kodiert sein (`%7Bguid%7D`), z. B. aus der Adresszeile kopiert |
+| `LINK_HOST` | nein | – | Ersetzt Schema, Host und Port eines http(s)-Links: `ix` übernimmt sie aus `IX_URL` (SSH-Tunnel, Zugriff nur per IP), alternativ eine feste Adresse wie `http://10.0.0.5:9090`. Pfad und Fragment der Vorlage bleiben |
 | `PROJECT_FIELD` | nein | – | Indexfeld (Gruppenname) mit der Projektnummer für `archive_find_project` |
 | `PROJECT_MASK` | nein | – | Maske (Name oder ID) der Projektordner zur Eingrenzung |
 | `TRANSPORT` | nein | `stdio` | `stdio` oder `http` |

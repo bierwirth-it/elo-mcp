@@ -33,6 +33,35 @@ export class ConfigError extends Error {
 }
 
 export const DEFAULT_LINK_TEMPLATE = "elodms://{guid}";
+/** Shortcuts for LINK_TEMPLATE. {ixBase} is IX_URL without the trailing /rest (same host as the REST API). */
+export const LINK_PRESETS: Record<string, string> = {
+  elodms: DEFAULT_LINK_TEMPLATE,
+  webclient: "{ixBase}/plugin/de.elo.ix.plugin.proxy/web/#/archive/{guid}",
+};
+
+/** Accepts URL-encoded placeholders (%7Bguid%7D) as copied from a browser address bar. */
+export function decodePlaceholders(template: string): string {
+  return template.replace(/%7B(guid|id|ixBase)%7D/gi, (_m, name: string) => {
+    const canonical = ["guid", "id", "ixBase"].find((p) => p.toLowerCase() === name.toLowerCase()) ?? name;
+    return `{${canonical}}`;
+  });
+}
+
+/**
+ * LINK_HOST replaces scheme, host and port of an absolute http(s) link template:
+ * "ix" takes them from IX_URL (SSH tunnel, access by IP), an origin like http://10.0.0.5:9090 sets them.
+ * Path, query and fragment of the template stay unchanged.
+ */
+export function applyLinkHost(template: string, linkHost: string, ixUrl: string): string {
+  if (!/^https?:\/\//i.test(template)) return template;
+  const origin = new URL(linkHost.toLowerCase() === "ix" ? ixUrl : linkHost).origin;
+  return template.replace(/^https?:\/\/[^/?#]+/i, origin);
+}
+
+/** IX_URL without trailing slashes and without the /rest suffix, e.g. http://host:9090/ix-Archiv. */
+export function ixBaseOf(ixUrl: string): string {
+  return ixUrl.replace(/\/+$/, "").replace(/\/rest$/i, "");
+}
 export const DEFAULT_SYSTEM_CA_FILE = "/etc/ssl/certs/ca-certificates.crt";
 /** Mount point for the host's certificate directory (docker-compose.yml: /etc/ssl/certs:/etc/ssl/host-certs:ro). */
 export const HOST_CA_DIR = "/etc/ssl/host-certs";
@@ -176,9 +205,18 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
 
   const systemCa = loadSystemCa(env, problems);
 
-  const linkTemplate = trimmed(env, "LINK_TEMPLATE") ?? DEFAULT_LINK_TEMPLATE;
+  const linkRaw = trimmed(env, "LINK_TEMPLATE") ?? DEFAULT_LINK_TEMPLATE;
+  let linkTemplate = decodePlaceholders(LINK_PRESETS[linkRaw.toLowerCase()] ?? linkRaw).replaceAll("{ixBase}", ixBaseOf(ixUrl));
   if (!linkTemplate.includes("{guid}") && !linkTemplate.includes("{id}")) {
-    problems.push(`LINK_TEMPLATE must contain {guid} or {id} (got "${linkTemplate}")`);
+    problems.push(`LINK_TEMPLATE must contain {guid} or {id} (got "${linkRaw}")`);
+  }
+  const linkHost = trimmed(env, "LINK_HOST");
+  if (linkHost) {
+    if (linkHost.toLowerCase() !== "ix" && !/^https?:\/\/[^/]+\/?$/i.test(linkHost)) {
+      problems.push(`LINK_HOST must be "ix" or an origin like http://10.0.0.5:9090 (got "${linkHost}")`);
+    } else if (ixUrl || linkHost.toLowerCase() !== "ix") {
+      linkTemplate = applyLinkHost(linkTemplate, linkHost, ixUrl);
+    }
   }
 
   const transportRaw = (trimmed(env, "TRANSPORT") ?? "stdio").toLowerCase();

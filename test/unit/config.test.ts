@@ -116,6 +116,32 @@ describe("config", () => {
     expect(problems({ ...base, SSL_CERT_FILE: emptyDir })).toEqual([expect.stringContaining("does not contain a readable PEM certificate")]);
   });
 
+  it("resolves LINK_TEMPLATE presets and {ixBase} from IX_URL", () => {
+    const tunnel = { ...base, IX_URL: "http://127.0.0.1:18080/ix-Archiv/rest/" };
+    expect(loadConfig({ ...tunnel, LINK_TEMPLATE: "webclient" }).linkTemplate).toBe(
+      "http://127.0.0.1:18080/ix-Archiv/plugin/de.elo.ix.plugin.proxy/web/#/archive/{guid}",
+    );
+    expect(loadConfig({ ...tunnel, LINK_TEMPLATE: "{ixBase}/plugin/de.elo.ix.plugin.proxy/web/#/archive/{id}" }).linkTemplate).toBe(
+      "http://127.0.0.1:18080/ix-Archiv/plugin/de.elo.ix.plugin.proxy/web/#/archive/{id}",
+    );
+    expect(loadConfig({ ...tunnel, LINK_TEMPLATE: "ELODMS" }).linkTemplate).toBe("elodms://{guid}");
+    expect(loadConfig(tunnel).linkTemplate).toBe("elodms://{guid}");
+  });
+
+  it("accepts URL-encoded placeholders and replaces the link host for tunnels and IP access", () => {
+    const copied = "http://elo-server:9090/ix-Archiv/plugin/de.elo.ix.plugin.proxy/web/#/archive/%7Bguid%7D";
+    const tunnel = { ...base, IX_URL: "http://127.0.0.1:18080/ix-Archiv/rest", LINK_TEMPLATE: copied };
+    expect(loadConfig(tunnel).linkTemplate).toBe("http://elo-server:9090/ix-Archiv/plugin/de.elo.ix.plugin.proxy/web/#/archive/{guid}");
+    expect(loadConfig({ ...tunnel, LINK_HOST: "ix" }).linkTemplate).toBe(
+      "http://127.0.0.1:18080/ix-Archiv/plugin/de.elo.ix.plugin.proxy/web/#/archive/{guid}",
+    );
+    expect(loadConfig({ ...tunnel, LINK_HOST: "http://10.0.0.5:9090" }).linkTemplate).toBe(
+      "http://10.0.0.5:9090/ix-Archiv/plugin/de.elo.ix.plugin.proxy/web/#/archive/{guid}",
+    );
+    expect(loadConfig({ ...tunnel, LINK_TEMPLATE: "elodms://%7Bguid%7D", LINK_HOST: "ix" }).linkTemplate).toBe("elodms://{guid}");
+    expect(problems({ ...tunnel, LINK_HOST: "elo-server" })).toEqual([expect.stringContaining("LINK_HOST must be")]);
+  });
+
   it("does not leak the password in messages", () => {
     const msg = problems({ ...base, IX_PASSWORD: "geheim", PORT: "x" }).join(" ");
     expect(msg).not.toContain("geheim");

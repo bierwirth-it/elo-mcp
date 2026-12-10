@@ -24,6 +24,7 @@ services:
       IX_COUNTRY: ${IX_COUNTRY:-DE}
       IX_TIMEZONE: ${IX_TIMEZONE:-Europe/Berlin}
       LINK_TEMPLATE: ${LINK_TEMPLATE:-elodms://{guid}}
+      LINK_HOST: ${LINK_HOST:-}
       PROJECT_FIELD: ${PROJECT_FIELD:-}
       PROJECT_MASK: ${PROJECT_MASK:-}
       IX_CA_FILE: ${IX_CA_FILE:-}

@@ -29,7 +29,7 @@ Coolify legt alle Variablen aus der Compose-Datei selbst an. Pflicht und ohne Vo
 | `IX_USER` | Technischer Lesebenutzer |
 | `IX_PASSWORD` | Passwort des Lesebenutzers (in Coolify sperren) |
 
-Optional sind `PROJECT_FIELD`, `PROJECT_MASK`, `LINK_TEMPLATE`, `IX_CA_FILE`, `IX_LANGUAGE`, `IX_COUNTRY`, `IX_TIMEZONE`, `MAX_TEXT_CHARS` und `LOG_LEVEL`; Bedeutung und Standardwerte stehen in der [README](../README.md#konfiguration).
+Optional sind `PROJECT_FIELD`, `PROJECT_MASK`, `LINK_TEMPLATE` (für Links in den Web Client `webclient` oder die aus der Adresszeile kopierte Web-Client-URL mit `{guid}`), `LINK_HOST` (`ix`, wenn der Host der Links dem von `IX_URL` folgen soll), `IX_CA_FILE`, `IX_LANGUAGE`, `IX_COUNTRY`, `IX_TIMEZONE`, `MAX_TEXT_CHARS` und `LOG_LEVEL`; Bedeutung und Standardwerte stehen in der [README](../README.md#konfiguration).
 
 `SERVICE_PASSWORD_64_MCPTOKEN` erzeugt Coolify beim Anlegen (64 Zeichen). Das ist das Bearer-Token für die MCP-Clients; der Wert steht in der Liste der Umgebungsvariablen. Für weitere Clients eigene Tokens anlegen, indem in der Compose-Datei `ACCESS_TOKENS: ${SERVICE_PASSWORD_64_MCPTOKEN},${SERVICE_PASSWORD_64_MCPTOKEN2}` gesetzt wird (nur bei Docker Compose Empty oder in einem eigenen Fork).
 
