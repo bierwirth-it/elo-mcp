@@ -4,3 +4,4 @@ coverage/
 .env
 recordings/
 *.log
+smoke-out/
