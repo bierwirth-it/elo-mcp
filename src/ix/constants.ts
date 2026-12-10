@@ -22,14 +22,14 @@ export function unionBsets(...parts: (string | undefined)[]): string {
 }
 
 /**
- * Combines CONST.E_SEARCH_PARAMS values into searchIn. Numeric values are
- * added as flags, symbolic values are joined comma separated.
+ * Builds ESearchParams.searchIn from the names of CONST.E_SEARCH_PARAMS members, joined by commas
+ * (e.g. "TITLE,FULLTEXT"). The Indexserver (verified against ELO 23) rejects the numeric flag values
+ * with HTTP 400, so the names are sent. Every name must exist in the server's constants.
  */
-export function combineSearchIn(values: string[]): string {
-  if (values.every((v) => /^\d+$/.test(v))) {
-    return values.reduce((acc, v) => acc | BigInt(v), 0n).toString();
-  }
-  return values.join(",");
+export function searchInNames(names: string[], c: IxConstants): string {
+  const known = (c.E_SEARCH_PARAMS ?? {}) as Record<string, unknown>;
+  for (const name of names) requireConst(known[name], `E_SEARCH_PARAMS.${name}`);
+  return [...new Set(names)].join(",");
 }
 
 /** SordZ for list results: lean members plus reference paths for path building. */

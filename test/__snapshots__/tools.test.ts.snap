@@ -326,7 +326,7 @@ exports[`archive_find_project > tries exact, name and ESearch title before repor
           "searchOptions": {},
           "searchParams": {
             "query": "Nichtvorhanden",
-            "searchIn": "1",
+            "searchIn": "TITLE",
           },
         },
         "findByIndex": {
@@ -336,7 +336,7 @@ exports[`archive_find_project > tries exact, name and ESearch title before repor
           "typeStructures": true,
         },
       },
-      "max": 10,
+      "max": 50,
       "sordZ": {
         "bset": "69763",
       },
@@ -456,14 +456,14 @@ exports[`archive_search > pages with offset and nextOffset 1`] = `
           "searchOptions": {},
           "searchParams": {
             "query": "a",
-            "searchIn": "1",
+            "searchIn": "TITLE",
           },
         },
         "findByType": {
           "typeDocuments": true,
         },
       },
-      "max": 1,
+      "max": 4,
       "sordZ": {
         "bset": "69763",
       },
@@ -472,8 +472,8 @@ exports[`archive_search > pages with offset and nextOffset 1`] = `
   },
   {
     "body": {
-      "idx": 2,
-      "max": 2,
+      "idx": 4,
+      "max": 50,
       "searchId": "search-2",
       "sordZ": {
         "bset": "69763",
@@ -499,7 +499,7 @@ exports[`archive_search > restricts to a folder subtree and to folders or docume
           "searchOptions": {},
           "searchParams": {
             "query": "Treppe",
-            "searchIn": "1",
+            "searchIn": "TITLE",
           },
         },
         "findChildren": {
@@ -550,7 +550,7 @@ exports[`archive_search > searches full text, title and index fields across the 
           "searchOptions": {},
           "searchParams": {
             "query": "Edelstahl",
-            "searchIn": "7",
+            "searchIn": "TITLE,FULLTEXT,INDEX_FIELDS",
           },
         },
       },

@@ -112,13 +112,24 @@ describe("archive_search", () => {
     expect(requestSequence(mock.requests).slice(2, 4)).toMatchSnapshot();
   });
 
+  it("pages an ESearch beyond the first page (findNextSords must not skip ahead)", async () => {
+    const p1 = await h.call("archive_search", { query: "a", in: ["title"], limit: 1 });
+    expect(p1.moreResults).toBe(true);
+    const p2 = await h.call("archive_search", { query: "a", in: ["title"], limit: 1, offset: 2 });
+    expect(p2.returned).toBe(1);
+    expect(results(p2)[0]?.id).not.toBe(results(p1)[0]?.id);
+  });
+
   it("pages with offset and nextOffset", async () => {
     const p1 = await h.call("archive_search", { query: "a", in: ["title"], kind: "documents", limit: 2 });
     expect(p1.returned).toBe(2);
     expect(p1.moreResults).toBe(true);
-    expect(p1.nextOffset).toBe(2);
-    const p2 = await h.call("archive_search", { query: "a", in: ["title"], kind: "documents", limit: 2, offset: 2 });
-    expect(p2.offset).toBe(2);
+    // Offsets count server hits; folders skipped by the client-side kind filter advance it too.
+    expect(p1.nextOffset as number).toBeGreaterThanOrEqual(2);
+    const p2 = await h.call("archive_search", { query: "a", in: ["title"], kind: "documents", limit: 2, offset: p1.nextOffset });
+    expect(p2.offset).toBe(p1.nextOffset);
+    expect(p2.returned as number).toBeGreaterThan(0);
+    expect(results(p1).concat(results(p2)).every((o) => o.type === "document")).toBe(true);
     const ids1 = results(p1).map((o) => o.id);
     const ids2 = results(p2).map((o) => o.id);
     expect(ids2.some((id) => ids1.includes(id))).toBe(false);

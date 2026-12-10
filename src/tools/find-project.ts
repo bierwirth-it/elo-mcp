@@ -1,6 +1,6 @@
 import { toArchiveObjects, type ArchiveObject } from "../archive/objects.js";
 import { findPage, pageInfo } from "../archive/search.js";
-import { listSordZ, requireConst } from "../ix/constants.js";
+import { listSordZ, requireConst, searchInNames, sordKind } from "../ix/constants.js";
 import type { FindInfo } from "../ix/types.js";
 import { mapContext, type ToolContext } from "./common.js";
 
@@ -51,13 +51,14 @@ export async function findProject(ctx: ToolContext, args: FindProjectArgs): Prom
   };
   let fuzzy = await findPage(ctx.client, nameInfo, sordZ, page);
   if (fuzzy.sords.length === 0) {
-    const title = requireConst(c.E_SEARCH_PARAMS?.TITLE, "E_SEARCH_PARAMS.TITLE");
+    const title = searchInNames(["TITLE"], c);
     const esInfo: FindInfo = {
       findByESearch: { searchParams: { query, searchIn: title }, searchOptions: {} },
       findByType: foldersOnly,
       ...(projectMask ? { findByIndex: maskFilter } : {}),
     };
-    fuzzy = await findPage(ctx.client, esInfo, sordZ, page);
+    // ESearch ignores findByType (ELO 23): keep only folders on the client.
+    fuzzy = await findPage(ctx.client, esInfo, sordZ, page, (s) => sordKind(s.type, c) === "folder");
   }
   const results = (await toArchiveObjects(fuzzy.sords, map)).map((o): ArchiveObject => ({ ...o, match: "fuzzy" }));
   if (results.length === 0) notes.push("No matching project folder found.");

@@ -21,6 +21,9 @@ export interface LoggedRequest {
 interface Search {
   results: FixtureEntry[];
   breakTotalCount: boolean;
+  /** findByESearch: findNextSords only continues right after hits already fetched (ELO 23). */
+  contiguous: boolean;
+  fetched: number;
 }
 
 type Json = Record<string, unknown>;
@@ -353,17 +356,19 @@ export class MockIx {
       }
     }
     const ft = findInfo.findByType as Json | undefined;
-    if (ft) {
+    // Like ELO 23: findByType has no effect together with findByESearch.
+    if (ft && !findInfo.findByESearch) {
       if (ft.typeDocuments && !ft.typeStructures && e.folder) return false;
       if (ft.typeStructures && !ft.typeDocuments && !e.folder) return false;
     }
     const es = findInfo.findByESearch as { searchParams?: { query?: string; searchIn?: string } } | undefined;
     if (es) {
-      const flags = Number(es.searchParams?.searchIn ?? "0");
+      // Like the real Indexserver (ELO 23): searchIn holds member names, numeric flags are rejected.
+      const names = new Set((es.searchParams?.searchIn ?? "").split(",").map((s) => s.trim()));
       const hay: string[] = [];
-      if (flags & Number(CONSTANTS.E_SEARCH_PARAMS.TITLE)) hay.push(e.name);
-      if (flags & Number(CONSTANTS.E_SEARCH_PARAMS.FULLTEXT)) hay.push(e.fulltext ?? "");
-      if (flags & Number(CONSTANTS.E_SEARCH_PARAMS.INDEX_FIELDS)) hay.push(...Object.values(e.objKeys ?? {}));
+      if (names.has("TITLE")) hay.push(e.name);
+      if (names.has("FULLTEXT")) hay.push(e.fulltext ?? "");
+      if (names.has("INDEX_FIELDS")) hay.push(...Object.values(e.objKeys ?? {}));
       const text = hay.join(" ").toLowerCase();
       const terms = (es.searchParams?.query ?? "").toLowerCase().split(/\s+/).filter(Boolean);
       if (!terms.every((t) => text.includes(t))) return false;
@@ -407,6 +412,11 @@ export class MockIx {
 
   private findFirst(body: Json): Json {
     const findInfo = (body.findInfo ?? {}) as Json;
+    const searchIn = (findInfo.findByESearch as { searchParams?: { searchIn?: string } } | undefined)?.searchParams?.searchIn;
+    if (searchIn !== undefined && !/^[A-Z_]+(,[A-Z_]+)*$/.test(searchIn)) {
+      // Observed on ELO 23: numeric flag values (e.g. "7") are answered with HTTP 400.
+      this.violations.push(`findFirstSords: searchIn must list E_SEARCH_PARAMS names, got "${searchIn}"`);
+    }
     let results = this.all().filter((e) => this.matches(e, findInfo));
     results = this.sortResults(results, (findInfo.findOptions as Json | undefined)?.sortOrder);
     let breakTotalCount = false;
@@ -416,16 +426,24 @@ export class MockIx {
     }
     this.searchSeq += 1;
     const searchId = `search-${this.searchSeq}`;
-    const search = { results, breakTotalCount };
+    const max = Number(body.max ?? 100);
+    const search: Search = { results, breakTotalCount, contiguous: Boolean(findInfo.findByESearch), fetched: Math.min(max, results.length) };
     this.searches.set(searchId, search);
-    return this.page(search, searchId, 0, Number(body.max ?? 100));
+    return this.page(search, searchId, 0, max);
   }
 
   private findNext(body: Json): Json {
     const id = String(body.searchId);
     const search = this.searches.get(id);
     if (!search) return ex(CONSTANTS.IXEXCEPTION.INVALID_PARAM, `unknown search ${id}`);
-    return this.page(search, id, Number(body.idx ?? 0), Number(body.max ?? 100));
+    const idx = Number(body.idx ?? 0);
+    const max = Number(body.max ?? 100);
+    if (search.contiguous && idx > search.fetched) {
+      // Like ELO 23: an ESearch cannot jump past the hits fetched so far.
+      return { result: { sords: [], moreResults: false, searchId: id } };
+    }
+    search.fetched = Math.max(search.fetched, Math.min(idx + max, search.results.length));
+    return this.page(search, id, idx, max);
   }
 
   private notFound(objId: unknown): Json {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildLink, joinPath, normalizeEloDate, pathFromRefPaths, PathResolver, toArchiveObject } from "../../src/archive/objects.js";
-import { combineSearchIn, listSordZ, requireConst, sordKind, unionBsets } from "../../src/ix/constants.js";
+import { listSordZ, requireConst, searchInNames, sordKind, unionBsets } from "../../src/ix/constants.js";
 import type { IxClient } from "../../src/ix/client.js";
 import type { IxConstants } from "../../src/ix/types.js";
 import { searchInFor } from "../../src/tools/search.js";
@@ -86,10 +86,11 @@ describe("constants", () => {
     expect(listSordZ(C)).toEqual({ bset: "69763" });
   });
 
-  it("combines ESearch flags from the constants", () => {
-    expect(searchInFor(["title", "fulltext", "index"], C)).toBe("7");
-    expect(searchInFor(["fulltext", "fulltext"], C)).toBe("2");
-    expect(combineSearchIn(["TITLE", "FULLTEXT"])).toBe("TITLE,FULLTEXT");
+  it("builds searchIn from E_SEARCH_PARAMS member names (numeric flags are rejected by ELO)", () => {
+    expect(searchInFor(["title", "fulltext", "index"], C)).toBe("TITLE,FULLTEXT,INDEX_FIELDS");
+    expect(searchInFor(["fulltext", "fulltext"], C)).toBe("FULLTEXT");
+    expect(searchInNames(["TITLE"], C)).toBe("TITLE");
+    expect(() => searchInNames(["NOPE"], C)).toThrow(/E_SEARCH_PARAMS.NOPE/);
   });
 
   it("maps sorting to SORT_ORDER constants", () => {

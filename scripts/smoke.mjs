@@ -91,7 +91,7 @@ const doc = candidates.find((o) => o.type === "document");
 const folder = candidates.find((o) => o.type === "folder");
 
 if (folder) {
-  await call("archive_browse", { folder: folder.id, depth: 2, limit: 10, sort: "name" }, (d) => `${(d.results ?? []).length} Einträge unter ${folder.path}`);
+  await call("archive_browse", { folder: folder.id, depth: 2, limit: 10, sort: "name_asc" }, (d) => `${(d.results ?? []).length} Einträge unter ${folder.path}`);
 }
 
 if (doc) {
