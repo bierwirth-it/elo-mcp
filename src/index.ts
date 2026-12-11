@@ -31,6 +31,7 @@ function createClient(config: Config): IxClient {
     language: config.ixLanguage,
     country: config.ixCountry,
     timeZone: config.ixTimeZone,
+    sessionIdleMs: config.ixSessionIdleMinutes * 60_000,
     ...(trustedCa(config) ? { ca: trustedCa(config) as string } : {}),
     ...(config.recordDir ? { recordDir: config.recordDir } : {}),
   });

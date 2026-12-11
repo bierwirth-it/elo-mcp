@@ -22,6 +22,8 @@ export interface Config {
   port: number;
   accessTokens: string[];
   maxTextChars: number;
+  /** Minutes without IX traffic after which the client logs in again before the next call. */
+  ixSessionIdleMinutes: number;
   recordDir?: string;
 }
 
@@ -238,6 +240,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   }
 
   const maxTextChars = parsePositiveInt(trimmed(env, "MAX_TEXT_CHARS"), "MAX_TEXT_CHARS", 100000, problems);
+  const ixSessionIdleMinutes = parsePositiveInt(trimmed(env, "IX_SESSION_IDLE_MIN"), "IX_SESSION_IDLE_MIN", 8, problems, 1440);
 
   if (problems.length > 0) throw new ConfigError(problems);
 
@@ -253,6 +256,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     port,
     accessTokens,
     maxTextChars,
+    ixSessionIdleMinutes,
   };
   if (ixCaFile) config.ixCaFile = ixCaFile;
   if (ixCa) config.ixCa = ixCa;

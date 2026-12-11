@@ -349,6 +349,30 @@ describe("session handling", () => {
     expect(mock.downloads).toEqual(["5008", "5008"]);
   });
 
+  it("re-logs in when ELO answers an expired ticket with HTTP 403 (search and download)", async () => {
+    mock.options.expiredAs = "http403";
+    await h.call("archive_link", { id: "1001" });
+    mock.expireSessions();
+    const r = await h.call("archive_search", { query: "Aufmaß" });
+    expect(Array.isArray(r.results)).toBe(true);
+    mock.options.expireBeforeDownload = true;
+    const t = await h.call("archive_read_text", { id: "1010" });
+    expect(t.text).toContain("Aufmaß");
+    expect(mock.requests.filter((x) => x.op === "login")).toHaveLength(3);
+  });
+
+  it("archive_whoami asks ELO live and does not answer from a stale session", async () => {
+    mock.options.expiredAs = "http403";
+    await h.call("archive_whoami");
+    mock.expireSessions();
+    const r = await h.call("archive_whoami");
+    expect(r.user).toMatchObject({ id: "42", name: "svc-read" });
+    expect(mock.requests.filter((x) => x.op === "login")).toHaveLength(2);
+    const lookups = mock.requests.filter((x) => x.op === "checkoutUsers");
+    expect(lookups).toHaveLength(3);
+    expect(lookups.every((x) => (x.body as { ids: string[] }).ids.includes("42"))).toBe(true);
+  });
+
   it("logs out on close", async () => {
     await h.call("archive_whoami");
     await h.ix.close();

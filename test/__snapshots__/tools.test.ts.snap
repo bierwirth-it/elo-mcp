@@ -596,6 +596,7 @@ exports[`archive_whoami > returns the ELO account and its groups 1`] = `
         "bset": "1",
       },
       "ids": [
+        "42",
         "7",
         "8",
       ],

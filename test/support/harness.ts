@@ -27,6 +27,7 @@ export function clientFor(config: Config): IxClient {
     language: config.ixLanguage,
     country: config.ixCountry,
     timeZone: config.ixTimeZone,
+    sessionIdleMs: config.ixSessionIdleMinutes * 60_000,
     ...(config.recordDir ? { recordDir: config.recordDir } : {}),
   });
 }

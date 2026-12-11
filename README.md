@@ -16,7 +16,7 @@ Jedes Objekt in jedem Ergebnis enthält `id`, `guid`, `name`, `type` (`folder`, 
 | `archive_read_text` | Text eines Dokuments: PDF, Word (docx), Excel (xlsx), E-Mail (eml, msg), Text (txt, csv, md, json, xml, log), HTML; wahlweise eine bestimmte Version (`versionId`). Begrenzung über `MAX_TEXT_CHARS`, Fortsetzung mit `offset` | `checkoutDoc`, Download der `DocVersion.url` |
 | `archive_details` | Indexfelder mit Bezeichnungen, Maske, Besitzer, Datumsangaben und vollständige Versionshistorie (Kommentar, Zeitpunkt, Größe, Versions-ID, Versionsnummer, aktuelle Version) | `checkoutSord`, `checkoutDocMask`, `checkoutDoc` |
 | `archive_link` | Verbindlicher Link und Pfad zu einem Objekt (ID, GUID oder `ARCPATH:`) | `checkoutSord` |
-| `archive_whoami` | ELO-Konto der Verbindung mit Gruppen, also wessen Rechte gelten | Login-Ergebnis, `checkoutUsers` |
+| `archive_whoami` | ELO-Konto der Verbindung mit Gruppen, also wessen Rechte gelten; wird bei jedem Aufruf live aus ELO gelesen und belegt damit auch eine funktionierende Sitzung | `checkoutUsers` |
 
 Zusätzlich: `login`, `getConstants` (einmal je Sitzung), `logout` beim Beenden und `checkoutSordPath`, falls ein Objekt ohne `refPaths` geliefert wird. Alle Operationen sind in `spec/ix-rest-v25/openapi.json` vorhanden; ein Test prüft, dass der Quellcode keine anderen aufruft. Lesende Aufrufe mit `lockZ` senden immer `CONST.LOCK.NO`.
 
@@ -34,6 +34,7 @@ Alle Einstellungen kommen aus Umgebungsvariablen. Beim Start werden sie geprüft
 | `IX_LANGUAGE` | nein | `de` | Sprache der Sitzung |
 | `IX_COUNTRY` | nein | `DE` | Land der Sitzung |
 | `IX_TIMEZONE` | nein | `Europe/Berlin` | Zeitzone der Sitzung |
+| `IX_SESSION_IDLE_MIN` | nein | `8` | Minuten ohne Aufruf, nach denen vor dem nächsten Aufruf neu angemeldet wird (alte Sitzung wird abgemeldet). Muss unter dem Sitzungs-Timeout von ELO liegen |
 | `IX_CA_FILE` | nein | – | Zusätzliche CA im PEM-Format, Datei oder Verzeichnis; ergänzt die eingebauten Stammzertifikate |
 | `SSL_CERT_FILE` | nein | `/etc/ssl/host-certs`, sonst `/etc/ssl/certs/ca-certificates.crt` | Zertifikatsbündel des Systems (Datei oder Verzeichnis); wird automatisch zusätzlich vertraut (siehe „Eigene Zertifizierungsstellen“) |
 | `IX_SYSTEM_CA` | nein | `true` | `false` schaltet das Systembündel ab, es gelten dann nur die eingebauten Stammzertifikate und `IX_CA_FILE` |

@@ -18,32 +18,33 @@ export async function link(ctx: ToolContext, args: { id: string }): Promise<Reco
   return { id: o.id, guid: o.guid, name: o.name, type: o.type, path: o.path, link: o.link };
 }
 
-/** The ELO account used by this server, taken from the login result. */
+/**
+ * The ELO account used by this server. The account and its groups are read
+ * live from ELO on every call, so the answer also proves that the session
+ * works (an expired session is renewed on the way).
+ */
 export async function whoami(ctx: ToolContext): Promise<Record<string, unknown>> {
-  const login = await ctx.client.loginResult();
   const c = await ctx.client.constants();
-  const user = login.user ?? {};
-  const groupIds = (user.groupList ?? []).filter((g) => g !== user.id);
-  let groups: { id: string; name?: string }[] = groupIds.map((g) => ({ id: String(g) }));
-  if (groupIds.length > 0) {
-    try {
-      const infos = await ctx.client.call<UserInfo[]>("checkoutUsers", {
-        ids: groupIds.map(String),
-        checkoutUsersZ: requireConst(c.CHECKOUT_USERS?.BY_IDS, "CHECKOUT_USERS.BY_IDS"),
-        lockZ: noLock(c),
-      });
-      const names = new Map((infos ?? []).map((u) => [u.id, u.name]));
-      groups = groupIds.map((g) => {
-        const name = names.get(g);
-        return name ? { id: String(g), name } : { id: String(g) };
-      });
-    } catch (e) {
-      log.warn("cannot read group names", e);
-    }
-  }
+  const login = await ctx.client.loginResult();
+  const ownId = login.user?.id;
+  if (ownId === undefined) throw new Error("ELO login returned no user");
+  const groupIds = (login.user?.groupList ?? []).filter((g) => g !== ownId);
+  const infos = await ctx.client.call<UserInfo[]>("checkoutUsers", {
+    ids: [ownId, ...groupIds].map(String),
+    checkoutUsersZ: requireConst(c.CHECKOUT_USERS?.BY_IDS, "CHECKOUT_USERS.BY_IDS"),
+    lockZ: noLock(c),
+  });
+  const byId = new Map((infos ?? []).map((u) => [String(u.id), u]));
+  const live = byId.get(String(ownId));
+  if (!live) log.warn(`ELO returned no user record for id ${ownId}; using the login result`);
+  const user = { ...login.user, ...live };
+  const groups = groupIds.map((g) => {
+    const name = byId.get(String(g))?.name;
+    return name ? { id: String(g), name } : { id: String(g) };
+  });
   return {
     user: {
-      id: user.id !== undefined ? String(user.id) : undefined,
+      id: String(ownId),
       name: user.name,
       ...(user.displayName ? { displayName: user.displayName } : {}),
       ...(user.guid ? { guid: user.guid } : {}),

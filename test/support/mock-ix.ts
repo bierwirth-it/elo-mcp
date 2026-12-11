@@ -44,6 +44,13 @@ export interface MockOptions {
   omitRefPaths?: boolean;
   /** Invalidate all tickets right before the next document download. */
   expireBeforeDownload?: boolean;
+  /**
+   * How an unknown or expired ticket is answered: "ixException" (INVALID_SESSION,
+   * downloads 401, default) or "http403" (plain HTML 403 page as sent by ELO 23).
+   */
+  expiredAs?: "ixException" | "http403";
+  /** Operations answered with HTTP 403 even for a valid ticket (missing permission). */
+  forbidden?: string[];
 }
 
 /**
@@ -127,7 +134,8 @@ export class MockIx {
         this.tickets.clear();
       }
       if (!this.tickets.has(ticket)) {
-        res.writeHead(401).end();
+        if (this.options.expiredAs === "http403") this.forbiddenPage(res);
+        else res.writeHead(401).end();
         return;
       }
       const version = this.versionById(Number(url.searchParams.get("id")));
@@ -170,6 +178,12 @@ export class MockIx {
     this.requests.push({ op, body, authorized });
     this.violations.push(...validateRequest(op, body));
 
+    const needsTicket = op !== "login" && op !== "getConstants";
+    if (this.options.forbidden?.includes(op) || (needsTicket && !authorized && this.options.expiredAs === "http403")) {
+      this.forbiddenPage(res);
+      return;
+    }
+
     let response: Json;
     const failure = this.failures.get(op)?.shift();
     if (failure) {
@@ -183,6 +197,11 @@ export class MockIx {
     const text = JSON.stringify(response);
     res.writeHead(200, { "content-type": "application/json;charset=UTF-8" });
     res.end(text);
+  }
+
+  private forbiddenPage(res: ServerResponse): void {
+    res.writeHead(403, { "content-type": "text/html;charset=utf-8" });
+    res.end("<!doctype html><html><head><title>HTTP Status 403 – Forbidden</title></head><body><h1>HTTP Status 403 – Forbidden</h1></body></html>");
   }
 
   // ---- operations ---------------------------------------------------------
@@ -499,10 +518,10 @@ export class MockIx {
     this.checkLock(body, "checkoutUsers");
     const ids = (body.ids ?? []) as string[];
     return {
-      result: ids
-        .map(Number)
-        .filter((id) => GROUPS[id] !== undefined)
-        .map((id) => ({ id, name: GROUPS[id], type: 1, guid: guidOf(800 + id) })),
+      result: ids.map(Number).flatMap((id) => {
+        if (id === USER.id) return [{ id, name: USER.name, type: 0, guid: guidOf(USER.id), desc: "Service Lesezugriff" }];
+        return GROUPS[id] !== undefined ? [{ id, name: GROUPS[id], type: 1, guid: guidOf(800 + id) }] : [];
+      }),
     };
   }
 

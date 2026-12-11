@@ -33,7 +33,9 @@ Für Listen wird `SordZ` aus `CONST.SORD.mbLean.bset` und `CONST.SORD.mbRefPaths
 - Das Beispiel `login.js` sendet `runAs`; im Schema heißt das Mitglied `runAsUser`. Es wird nicht gesendet (nicht benötigt). Der Vertragstest erkennt solche nicht deklarierten Mitglieder.
 - `ci` wird nur beim Login gesendet; Sprache, Land und Zeitzone gelten danach für die Bearer-Sitzung. `clientComputer` ist `elo-mcp`.
 - `getConstants` wird nach dem Login einmal gelesen (Reihenfolge wie im Beispiel). Fehlercodes werden über `CONST.IXEXCEPTION` benannt; beim Login selbst liegen die Konstanten noch nicht vor, dort steht nur der numerische Code in der Meldung.
-- Neuanmeldung genau einmal bei `INVALID_SESSION` (Vergleich mit `CONST.IXEXCEPTION.INVALID_SESSION`) oder HTTP 401; danach wird der Fehler gemeldet.
+- Neuanmeldung genau einmal bei `INVALID_SESSION` (Vergleich mit `CONST.IXEXCEPTION.INVALID_SESSION`), HTTP 401 oder HTTP 403 ohne IX-Fehlercode; danach wird der Fehler gemeldet. ELO 23 beantwortet ein abgelaufenes Ticket mit einer reinen 403-Fehlerseite des Servlet-Containers. Ein 403 nach frischer Anmeldung ist ein echtes Rechteproblem und wird durchgereicht.
+- Leerlauf: Liegt der letzte erfolgreiche Aufruf länger als `IX_SESSION_IDLE_MIN` (Standard 8 Minuten) zurück, meldet der Client die alte Sitzung ab und vor dem nächsten Aufruf neu an. So läuft kein Aufruf erst in den Timeout; abgemeldete Sitzungen bleiben nicht auf dem Server liegen.
+- `archive_whoami` liest Konto und Gruppen bei jedem Aufruf mit `checkoutUsers` aus ELO statt aus dem zwischengespeicherten Login-Ergebnis. Sonst meldet es bei abgelaufener Sitzung weiter Erfolg.
 
 ### Filter Dokumente/Ordner
 

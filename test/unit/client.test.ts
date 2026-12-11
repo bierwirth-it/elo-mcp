@@ -90,6 +90,63 @@ describe("IxClient", () => {
 
   });
 
+  it("treats HTTP 403 without IX code as an expired session (ELO 23) and retries once", async () => {
+    mock.options.expiredAs = "http403";
+    const c = new IxClient(options());
+    await c.constants();
+    mock.expireSessions();
+    await c.call("findClose", { searchId: "x" });
+    expect(mock.requests.map((r) => r.op)).toEqual(["login", "getConstants", "findClose", "login", "findClose"]);
+  });
+
+  it("passes a lasting HTTP 403 on after one re-login (missing permission)", async () => {
+    const c = new IxClient(options());
+    await c.constants();
+    mock.options.forbidden = ["findClose"];
+    await expect(c.call("findClose", { searchId: "x" })).rejects.toThrow(/findClose failed with HTTP 403/);
+    expect(mock.requests.filter((r) => r.op === "login")).toHaveLength(2);
+  });
+
+  it("renews an idle session before the next call and logs the old one out", async () => {
+    let now = 1_000_000;
+    const c = new IxClient(options({ sessionIdleMs: 8 * 60_000, now: () => now }));
+    await c.call("findClose", { searchId: "a" });
+    now += 7 * 60_000;
+    await c.call("findClose", { searchId: "b" });
+    expect(mock.requests.filter((r) => r.op === "login")).toHaveLength(1);
+    now += 9 * 60_000;
+    await c.call("findClose", { searchId: "c" });
+    expect(mock.requests.map((r) => [r.op, r.authorized])).toEqual([
+      ["login", false],
+      ["getConstants", true],
+      ["findClose", true],
+      ["findClose", true],
+      ["logout", true],
+      ["login", false],
+      ["findClose", true],
+    ]);
+  });
+
+  it("measures idle time from the last successful call, not from the login", async () => {
+    let now = 0;
+    const c = new IxClient(options({ sessionIdleMs: 8 * 60_000, now: () => now }));
+    for (let i = 0; i < 5; i += 1) {
+      await c.call("findClose", { searchId: String(i) });
+      now += 5 * 60_000;
+    }
+    expect(mock.requests.filter((r) => r.op === "login")).toHaveLength(1);
+  });
+
+  it("renews an idle session only once for concurrent calls", async () => {
+    let now = 0;
+    const c = new IxClient(options({ sessionIdleMs: 60_000, now: () => now }));
+    await c.constants();
+    now += 120_000;
+    await Promise.all([c.call("findClose", { searchId: "a" }), c.call("findClose", { searchId: "b" })]);
+    expect(mock.requests.filter((r) => r.op === "login")).toHaveLength(2);
+    expect(mock.requests.filter((r) => r.op === "logout")).toHaveLength(1);
+  });
+
   it("gives up if the session is still invalid after one re-login", async () => {
     const c = new IxClient(options());
     await c.constants();
